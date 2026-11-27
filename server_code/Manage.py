@@ -15,12 +15,15 @@ import anvil.tables.query as q
 from . import common as C
 from . import Model as Mo
 from . import Booking
+from . import Subscriptions
 
 
-def _studio_for(slug, me):
+def _studio_for(slug, me, paid=True):
     s = Mo.studio_by_slug(slug)
     if s is None or not Mo.can_manage(s, me):
         raise anvil.server.PermissionDenied("Only this studio's owner and front desk can do that.")
+    if paid and not Mo.studio_paid(s, me):
+        raise anvil.server.PermissionDenied(Subscriptions.LOCKED_MESSAGE)
     return s
 
 
@@ -30,6 +33,8 @@ def _class_for(class_id, me, teachers_ok=False):
         return None
     s = c["studio"]
     if Mo.can_manage(s, me) or (teachers_ok and Mo.is_staff(s, me)):
+        if not Mo.studio_paid(s, me):
+            raise anvil.server.PermissionDenied(Subscriptions.LOCKED_MESSAGE)
         return c
     raise anvil.server.PermissionDenied("Only this studio's team can see that.")
 
@@ -63,7 +68,7 @@ def manage_list():
                 role[st["studio"].get_id()] = st["role"]
     rows.sort(key=lambda s: (role.get(s.get_id()) == "admin", s["name"]))
     return [{"slug": s["slug"], "name": s["name"], "status": s["status"], "accent": s["accent"] or "sage",
-             "role": role.get(s.get_id()), "demo": bool(s["is_demo"])} for s in rows]
+             "role": role.get(s.get_id()), "demo": bool(s["is_demo"]), "paid": Mo.studio_paid(s, me)} for s in rows]
 
 
 @anvil.server.callable(require_user=True)
@@ -815,7 +820,7 @@ def save_room(slug, data):
 def export_csv(slug, kind):
     """Your data, any day, free: clients, bookings or passes as a CSV file."""
     me = C.require_user()
-    s = _studio_for(slug, me)
+    s = _studio_for(slug, me, paid=False)   # your data stays yours, plan or not
     buf = io.StringIO()
     w = csv.writer(buf)
     if kind == "clients":

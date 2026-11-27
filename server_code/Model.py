@@ -45,6 +45,28 @@ def can_manage(studio, user):
     return bool(s and s["role"] in ("owner", "desk"))
 
 
+def studio_payer(studio):
+    """Who pays for this studio's plan (Subscriptions): its owner column, else its first active owner staff row."""
+    if studio is None:
+        return None
+    if studio["owner"] is not None:
+        return studio["owner"]
+    for s in app_tables.staff.search(studio=studio, role="owner"):
+        if s["active"] is not False and s["user"] is not None:
+            return s["user"]
+    return None
+
+
+def studio_paid(studio, user=None):
+    """May the back office of this studio be used? Gate off, demo studios, platform admins: yes; otherwise the
+    studio owner's plan (students never reach this: booking is always free)."""
+    from . import Subscriptions
+    if not Subscriptions.gate_on() or studio is None or studio["is_demo"] or (user is not None and C.is_admin(user)):
+        return True
+    payer = studio_payer(studio)
+    return payer is not None and Subscriptions.active(payer)
+
+
 def is_staff(studio, user):
     return C.is_admin(user) or staff_row(studio, user) is not None
 

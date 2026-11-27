@@ -21,6 +21,9 @@
           <a href="#manage" anvil:name="tab_reviews"><i class="ic ic-star"></i>Reviews</a>
           <a href="#manage" anvil:name="tab_settings"><i class="ic ic-sliders"></i>Settings</a>
         </nav>
+        <div class="ui-narrow" anvil:name="locked"><div class="ui-empty"><i class="ic ic-ticket"></i><h2>The back office is on the studio plan</h2>
+          <anvil-component type="Label" name="locked_text" prop:text="Schedule, passes, teacher pay and reports. Students keep booking for free."></anvil-component>
+          <anvil-component type="Button" name="plan_button" prop:text="Start the free trial" prop:role='["btn", "btn-primary"]'></anvil-component></div></div>
         <anvil-component type="LinearPanel" name="body_panel"></anvil-component>
       </div>
     </div>

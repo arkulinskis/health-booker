@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ManageTemplate
-from ... import hb, router, state
+from ... import hb, router, state, subscription
 
 TABS = ["today", "schedule", "clients", "pricing", "team", "insights", "reviews", "settings"]
 
@@ -51,8 +51,17 @@ class Manage(ManageTemplate):
             link.classes["on"] = t == self.tab
 
     def show_tab(self):
-        """Make the open tab's Form (fresh each time, so it loads current data)."""
+        """Make the open tab's Form (fresh each time, so it loads current data). Without the studio plan (only once
+        Stripe is set up; demo studios and admins always pass) the tab shows the plan offer instead."""
         self.body_panel.clear()
+        paid = self.studio.get("paid", True)
+        self.locked.visible = not paid
+        if not paid:
+            desk = self.studio.get("role") != "owner"
+            self.plan_button.visible = not desk
+            if desk:
+                self.locked_text.text = "Ask the studio owner to start the plan. Students keep booking for free."
+            return
         if self.tab == "today":
             from ...Tabs.Today import Today as T
         elif self.tab == "schedule":
@@ -70,6 +79,10 @@ class Manage(ManageTemplate):
         else:
             from ...Tabs.Settings import Settings as T
         self.body_panel.add_component(T(slug=self.slug, studio=self.studio))
+
+    @handle("plan_button", "click")
+    def plan_button_click(self, **event_args):
+        subscription.offer("The studio back office")   # Checkout comes back to #plan/<id>; start-up confirms it
 
     @handle("studio_box", "change")
     def studio_box_change(self, **event_args):

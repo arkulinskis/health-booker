@@ -56,6 +56,7 @@ around them with an offset instead of whole files.
   ClassPage `#class/<id>/with/<code>` (with_box + near_panel chips), `hb.invite` (Web Share on touch, else copy).
 - Tests: `python tools/check.py`; `python -I tools/ui_test.py` runs tools/ui/smoke.js (every address signed out / member /
   admin, a booking end to end) at 1280 and 390 px.
+- **Studio plan (2026-11, branch payments)**: kit `Subscriptions.py` / `subscriptions_config.py` (owner_of) / `subscription.py` / `Dialogs/PlanOffer`, `PlanAdmin`. Server gate in `Manage._studio_for` / `_class_for` via `Model.studio_paid`; `manage_list` returns `paid`; Pages/Manage shows `locked` instead of the tab. Off until `stripe_secret_key`.
 <!-- /NOTES -->
 
 ## Pages (`client_code/router.py`)

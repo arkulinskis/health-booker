@@ -129,6 +129,7 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
 - **Restyle:** tokens at the top of app.css (light and dark blocks), fonts in head_html, the spinner in theme.css
   (`python -I APP_MAKER/tools/loaders.py apply healthbooker <preset>`), `LEGAL_THEME` in startup.py.
 - **Icon:** edit theme/assets/icon.svg, `python -I tools/make_icons.py`, then `python tools/assets.py`.
+- **Paid feature (studio plan)**: new back-office callables go through `_studio_for(slug, me)` (plan checked, pass `paid=False` for anything that must stay free); page side `subscription.gate("Feature")`. Never gate student booking.
 
 ## Gotchas
 

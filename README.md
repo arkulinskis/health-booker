@@ -84,6 +84,18 @@ Mile End Movement, and Kula Laval in review), 18 teachers, ~140 students, three 
 rolling schedule ~12 days ahead (topped up automatically), reviews, an open and a filled sub request, a full class
 with a waitlist. All fictional; removable in Admin → Demo data.
 
+## Studio plan ($49/month per studio)
+
+Off until the App Secret `stripe_secret_key` holds a Stripe key: until then everything stays free and no prices show.
+Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md` (webhook optional: `/_/api/subscription/stripe`, secret `stripe_webhook_secret`).
+
+- **Free:** students always book for free; opening a studio and its page (the server keeps `export_csv` free).
+- **Paid (14-day trial):** the studio back office (every `Manage.py` call through `_studio_for` / `_class_for`, the Manage page
+  and the kiosk). The studio owner pays; front desk and teachers are covered by the owner's plan
+  (`Model.studio_paid` / `studio_payer`, `subscriptions_config.owner_of`). Demo studios and platform admins always pass.
+- Kit: `server_code/Subscriptions.py` + `subscriptions_config.py`, `client_code/subscription.py`, `Dialogs/PlanOffer`,
+  `Dialogs/PlanAdmin` (Admin, "Paid plans"); "Studio plan and billing" on Profile once the gate is on.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/health-booker`.
