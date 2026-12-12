@@ -93,6 +93,9 @@ class ClassForm(ClassFormTemplate):
         if not self.date_box.text or not self.time_box.text:
             self.message.text, self.message.visible = "Choose a date and time.", True
             return
+        if self.kind_box.selected_value == "workshop" and self._int(self.price_box, None) is None:
+            self.message.text, self.message.visible = "Type the workshop price (0 if it's free).", True
+            return
         payload = {"id": self.c.get("id"), "title": self.title_box.text or "", "style": self.style_box.selected_value,
                    "level": self.level_box.selected_value, "teacher_id": self.teacher_box.selected_value,
                    "room_id": self.room_box.selected_value,

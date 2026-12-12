@@ -132,7 +132,7 @@ def kindness_table():
     """The kindness-requests table, or None while the live database doesn't have it yet."""
     try:
         return app_tables.kindness
-    except Exception:
+    except AttributeError:
         return None
 
 
@@ -140,10 +140,7 @@ def kindness_rows(**kw):
     t = kindness_table()
     if t is None:
         return []
-    try:
-        return list(t.search(**kw))
-    except Exception:
-        return []
+    return list(t.search(**kw))  # a real DB error raises: [] would read as "not asked yet" / "nothing to close"
 
 
 def cancel_hours(studio):

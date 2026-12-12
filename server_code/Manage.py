@@ -783,8 +783,8 @@ def save_studio(slug, data):
     if "refill_free" in data:
         try:  # its own statement: the column may not exist until the Schema Mismatch is accepted
             s["refill_free"] = bool(data.get("refill_free"))
-        except Exception:
-            pass
+        except Exception as e:
+            print("save_studio refill_free: %r" % (e,))
     return C.ok(studio=_studio_full(s))
 
 

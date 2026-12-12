@@ -67,7 +67,8 @@ class Settings(SettingsTemplate):
         try:
             hours = float(self.cancel_box.text or 12)
         except ValueError:
-            hours = 12
+            state.toast("The cancel window must be a number of hours.", "error")
+            return
         v = {"name": self.name_box.text or "", "tagline": self.tagline_box.text or "", "neighbourhood": self.hood_box.text or "",
              "city": self.city_box.text or "", "address": self.address_box.text or "", "about": self.about_box.text or "",
              "styles": [x for x in self.d["styles"] if x in self.styles], "amenities": split(self.amen_box.text),

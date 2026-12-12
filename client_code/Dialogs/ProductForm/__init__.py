@@ -26,6 +26,9 @@ class ProductForm(ProductFormTemplate):
 
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
+        if self.price_box.text is None:  # empty or not a number: don't save it as free
+            self.message.text, self.message.visible = "Type a price (0 if it's free).", True
+            return
         v = {"id": self.p.get("id"), "name": self.name_box.text or "", "kind": self.kind_box.selected_value,
              "credits": int(float(self.credits_box.text)) if (self.credits_box.text or "").strip() else None,
              "days": self.days_box.text or "30", "price": self.price_box.text or "0", "about": self.about_box.text or "",
