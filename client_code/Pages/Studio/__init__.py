@@ -42,7 +42,7 @@ class Studio(StudioTemplate):
         d, s = self.d, self.d["studio"]
         me = state.me()
         dn = self.dom_nodes
-        window.document.title = s["name"] + " · Health Booker"
+        window.document.title = s["name"] + " · ArviBook"
         self.preview.visible = s.get("status") != "live"
         hb.text(dn["preview_text"], "Preview: this studio is %s. Only its team and admins can see it." % (
             "waiting for review" if s.get("status") == "review" else "paused"))

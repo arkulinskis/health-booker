@@ -1,4 +1,4 @@
-/* hb-draw.js: Health Booker's small JavaScript engine (window.HBD), reached from Python through client_code/hb.py.
+/* hb-draw.js: ArviBook's small JavaScript engine (window.HBD), reached from Python through client_code/hb.py.
    Only what Python is slow or clumsy at: local-time formatting (the browser's clock and locale), the room drawing
    (pick-a-mat, and blocking mats in Settings), the charts (12-week heatmap, mood line, bars, fill-by-hour grid) with
    hover tips, and files (calendar .ics, CSV downloads, copy to clipboard). Everything else is Python Forms. */
@@ -289,10 +289,10 @@
     var c = JSON.parse(json);
     function stamp(d) { return new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); }
     var end = new Date(new Date(c.start).getTime() + c.minutes * 60000), s = c.studio || {};
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Health Booker//EN', 'BEGIN:VEVENT', 'UID:' + String(c.id).replace(/[^a-z0-9]/gi, '') + '@healthbooker',
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ArviBook//EN', 'BEGIN:VEVENT', 'UID:' + String(c.id).replace(/[^a-z0-9]/gi, '') + '@healthbooker',
       'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(c.start), 'DTEND:' + stamp(end),
       'SUMMARY:' + (c.title + ' at ' + (s.name || '')).replace(/[,;]/g, ' '), 'LOCATION:' + ((s.address || s.name || '') + '').replace(/[,;]/g, ' '),
-      'DESCRIPTION:' + ('With ' + (c.teacher ? c.teacher.name : '') + '. Booked on Health Booker.').replace(/[,;]/g, ' '),
+      'DESCRIPTION:' + ('With ' + (c.teacher ? c.teacher.name : '') + '. Booked on ArviBook.').replace(/[,;]/g, ' '),
       'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Yoga in an hour', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
     HBD.download((c.title || 'class').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.ics', lines.join('\r\n'), 'text/calendar');
   };

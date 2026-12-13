@@ -48,7 +48,7 @@ class ClassPage(ClassPageTemplate):
         t = d.get("teacher")
         dn = self.dom_nodes
         me = state.me()
-        window.document.title = c["title"] + " · Health Booker"
+        window.document.title = c["title"] + " · ArviBook"
         hb.set_acc(self.page, s.get("accent"))
         state.set_attr(self.back_link, "href", router.href("studio", s["slug"], "solo" if self.solo else ""))
         hb.text(dn["back_text"], s["name"])

@@ -22,7 +22,7 @@ class Shell(ShellTemplate):
 
     def __init__(self, **properties):
         super().__init__(**properties)
-        self.copyright_label.text = ("© %d Health Booker · The demo studios, teachers and students are fictional."
+        self.copyright_label.text = ("© %d ArviBook · The demo studios, teachers and students are fictional."
                                      % datetime.date.today().year)
         self._outside = anvil.js.report_exceptions(self._close_menu_outside)
         self._keys = anvil.js.report_exceptions(self._key)

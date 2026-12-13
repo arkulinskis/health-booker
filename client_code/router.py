@@ -30,7 +30,7 @@ PAGES = {
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-APP_NAME = "Health Booker"
+APP_NAME = "ArviBook"
 _r: dict = {"after": "", "listening": False, "page": None}
 
 

@@ -14,8 +14,8 @@ except ImportError:  # seo.py imports this file outside Anvil to render previews
     anvil = None
 
 SEO = {
- "name": "Health Booker",
- "title": "Health Booker: book yoga classes across Montréal studios",
+ "name": "ArviBook",
+ "title": "ArviBook: book yoga classes across Montréal studios",
  "tagline": "Book yoga across Montréal's studios with one account",
  "description": "Find and book yoga classes across Montréal studios with one account. Studios get scheduling, passes, teacher subs and pay, with no commission and no contract.",
  "keywords": [
@@ -33,7 +33,7 @@ SEO = {
  "category": "HealthApplication",
  "audience": "Yoga students in Montréal, and the independent studios, front desks and teachers who serve them",
  "about": [
-  "Health Booker is a yoga-studio marketplace and studio back office, built as a friendlier answer to Mindbody. Students find and book classes across Montréal's independent studios with one account: they pick their mat, join fair waitlists, keep a practice journal and hold every studio's pass in one wallet.",
+  "ArviBook is a yoga-studio marketplace and studio back office, built as a friendlier answer to Mindbody. Students find and book classes across Montréal's independent studios with one account: they pick their mat, join fair waitlists, keep a practice journal and hold every studio's pass in one wallet.",
   "Studio owners, front desks and teachers run their schedule, passes, class lists, subs, teacher pay, clients and insights, with no commission, no contract and a free data export."
  ],
  "features": [
@@ -47,7 +47,7 @@ SEO = {
  "faq": [
   [
    "Do I need a separate account for each studio?",
-   "No. One account books classes at every studio on Health Booker and keeps all your passes in one wallet."
+   "No. One account books classes at every studio on ArviBook and keeps all your passes in one wallet."
   ],
   [
    "What does it cost studios?",
@@ -58,7 +58,7 @@ SEO = {
    "Yes. Filter for classes taught en français."
   ]
  ],
- "site": "https://health-booker.anvil.app",
+ "site": "https://arvibook.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {

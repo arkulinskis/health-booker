@@ -1,4 +1,4 @@
-/* app.css: Health Booker's design tokens (Sage & Clay, light + dark) and shared pieces, each page's styles, and at the
+/* app.css: ArviBook's design tokens (Sage & Clay, light + dark) and shared pieces, each page's styles, and at the
    end the role layer that gives Anvil components (Button, Label, TextBox, notifications, dialogs, RepeatingPanel grids)
    the same look. Restyle the app by changing the tokens at the top (both the light and the dark blocks).
    Colours were nudged darker in the Forms conversion (Nov 2026) so text reaches WCAG AA 4.5:1 on every surface. */
@@ -304,7 +304,7 @@ html.ui-modal-open { overflow: hidden; }
 
 
 
-/* Health Booker additions to the core */
+/* ArviBook additions to the core */
 .ui h1, .ui h2, .ui h3, .ui h4 { font-weight: 600; letter-spacing: -.01em; font-optical-sizing: auto; }
 .ui h3, .ui h4 { letter-spacing: 0; }
 :is(.ui-btn.clay, .anvil-role-btn.anvil-role-btn-clay > button, a.anvil-role-btn.anvil-role-btn-clay) { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
@@ -1076,7 +1076,7 @@ anvil-dropzone { display: contents; }
 
 
 /* =====================================================================================================
-   Health Booker on Forms: the pieces the JavaScript version drew as HTML strings, now Forms and roles.
+   ArviBook on Forms: the pieces the JavaScript version drew as HTML strings, now Forms and roles.
    ===================================================================================================== */
 .anvil-role-ui-list-panel > div, .anvil-role-cl-reviews > div { display: grid; gap: 10px; }
 .anvil-role-cl-reviews { margin-top: 16px; }

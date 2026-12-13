@@ -1,9 +1,9 @@
 ---
 name: healthbooker
-description: Context, workflow and recipes for Health Booker (folder health-booker-forms), the user's Anvil app built as native Anvil Forms (Python + HTML templates, a layout, custom components, RepeatingPanels). A multi-studio yoga marketplace (Mindbody alternative): students find, book and journal classes across Montréal studios with one account; studios run schedule, passes, class lists, subs, teacher pay, clients and insights. Load this before any feature request, bug fix, restyle, content change or deploy for this app.
+description: Context, workflow and recipes for ArviBook (folder health-booker-forms), the user's Anvil app built as native Anvil Forms (Python + HTML templates, a layout, custom components, RepeatingPanels). A multi-studio yoga marketplace (Mindbody alternative): students find, book and journal classes across Montréal studios with one account; studios run schedule, passes, class lists, subs, teacher pay, clients and insights. Load this before any feature request, bug fix, restyle, content change or deploy for this app.
 ---
 
-# Health Booker: working on the app
+# ArviBook: working on the app
 
 **Read `APP_MAP.md` first**: it lists this app's pages, components, dialogs, server functions, tables and who
 calls what, so changes don't need a re-read of the code. Regenerate it after every change
@@ -13,7 +13,7 @@ calls what, so changes don't need a re-read of the code. Regenerate it after eve
 
 **Where it lives:**
 - Folder `C:\Users\arkvi\Documents\CLAUDE\health-booker-forms\` = the git clone of **github.com/arkulinskis/health-booker**, branch `master`.
-  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://health-booker.anvil.app**.
+  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://arvibook.com**.
 - Converted to native Anvil Forms on branch `forms` from the JavaScript-template version, merged to master
   2026-11-07. The old folder `health-booker` (source layout + tools/deploy.py) is retired: its deploy.py refuses
   to run. Its old guide (`health-booker\.claude\skills\healthbooker\SKILL.md`) still holds product recipes and content notes from the JavaScript
@@ -23,7 +23,7 @@ calls what, so changes don't need a re-read of the code. Regenerate it after eve
   `data-models`, `server-code`, `client-modules`, `anvil-yaml` (APP_MAKER/ANVIL_NOTES.md, "Native Anvil Forms").
 - **README.md** lists every feature. Keep it up to date.
 
-**What the user wants:** "Health booker", MindBody-like, yoga studio theme, multi-studio **marketplace** (chosen over single-studio). Design **Sage & Clay**: calm, warm, premium. Linen `#f6f1e9` bg, surface `#fffcf7`, ink `#2c2a25`, sage brand `#5e8263`, terracotta clay accent `#c8714e`; dark bg `#141613`, sage `#9dbf9f`, clay `#e09272`. Fraunces headings (500-600, italic for emphasis) + DM Sans body. 18px radius, soft warm shadows, organic blobs, line-drawn tree-pose figure, breathing-circle motif (spinner, booking confirmation, kiosk). Each studio has an accent (`sage clay lake plum sun moss`, `.acc-<key>` sets `--acc/--acc-soft`). Claude assumes details and builds; Claude deploys. Mobile-first: every page must fit 390px.
+**What the user wants:** "ArviBook", MindBody-like, yoga studio theme, multi-studio **marketplace** (chosen over single-studio). Design **Sage & Clay**: calm, warm, premium. Linen `#f6f1e9` bg, surface `#fffcf7`, ink `#2c2a25`, sage brand `#5e8263`, terracotta clay accent `#c8714e`; dark bg `#141613`, sage `#9dbf9f`, clay `#e09272`. Fraunces headings (500-600, italic for emphasis) + DM Sans body. 18px radius, soft warm shadows, organic blobs, line-drawn tree-pose figure, breathing-circle motif (spinner, booking confirmation, kiosk). Each studio has an accent (`sage clay lake plum sun moss`, `.acc-<key>` sets `--acc/--acc-soft`). Claude assumes details and builds; Claude deploys. Mobile-first: every page must fit 390px.
 
 ## Workflow for any change
 

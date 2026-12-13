@@ -78,7 +78,7 @@ def get_studio(slug):
     me = C.me()
     s = Mo.studio_by_slug(slug)
     if not Mo.visible(s, me):
-        return C.fail("That studio isn't on Health Booker (or isn't open yet).")
+        return C.fail("That studio isn't on ArviBook (or isn't open yet).")
     staff, studios, rooms = _caches()
     now = C.now()
     rows = [c for c in app_tables.classes.search(studio=s, start=q.between(now - dt.timedelta(minutes=30), now + dt.timedelta(days=14)))

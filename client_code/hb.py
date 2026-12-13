@@ -1,4 +1,4 @@
-"""Health Booker's shared client helpers (the old window.HB): studio accents, money and time wording, small display
+"""ArviBook's shared client helpers (the old window.HB): studio accents, money and time wording, small display
 pieces (tags, stars, intensity leaves), files, and the flows several pages share: booking (waiver -> pass -> book ->
 the breathing confirmation), cancelling, reflections + reviews, the class list (roster) and marking a pass paid.
 
@@ -211,7 +211,7 @@ def spots(c):
 
 
 def rating_text(r, n):
-    return ("%.1f (%d)" % (float(r or 0), n)) if n else "New on Health Booker"
+    return ("%.1f (%d)" % (float(r or 0), n)) if n else "New on ArviBook"
 
 
 # ---------------------------------------------------------------- files
@@ -345,7 +345,7 @@ def invite(b):
     nav = loose(window.navigator)
     if getattr(nav, "share", None) and window.matchMedia("(pointer: coarse)").matches:
         try:
-            nav.share({"title": c.get("title") or "Health Booker", "text": text, "url": url})
+            nav.share({"title": c.get("title") or "ArviBook", "text": text, "url": url})
             return
         except Exception:
             pass

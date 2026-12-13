@@ -23,7 +23,7 @@ class StudioCard(StudioCardTemplate):
             hb.stars(d["stars"], s.get("rating") or 0)
             hb.text(d["rating"], " %.1f (%d)" % (float(s.get("rating") or 0), s["rating_n"]))
         else:
-            hb.text(d["rating"], "New on Health Booker")
+            hb.text(d["rating"], "New on ArviBook")
         hb.text(d["tagline"], s.get("tagline"))
         hb.fill(d["tags"], [(x, "hb-tag", None) for x in (s.get("styles") or [])[:4]])
         intro: dict = s.get("intro") or {}

@@ -112,7 +112,7 @@ def set_setting(key, value):
         row["value"] = value
 
 
-# ----------------------------------------------------------------------------------------------- Health Booker helpers
+# ----------------------------------------------------------------------------------------------- ArviBook helpers
 
 def parse_iso(value):
     """ISO string from the browser -> aware UTC datetime, or None."""

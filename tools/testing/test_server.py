@@ -138,7 +138,7 @@ ok(call("set_enabled", bob.get_id(), True))
 ok(call("set_admin", bob.get_id(), False))
 assert bob["is_admin"] is False
 
-# ---------------------------------------------------------------------------------- Health Booker
+# ---------------------------------------------------------------------------------- ArviBook
 import datetime as _dt  # noqa: E402
 
 # --- the marketplace (anyone)

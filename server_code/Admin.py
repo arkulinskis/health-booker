@@ -107,7 +107,7 @@ def admin_set_studio(slug, status=None, featured=None):
         s["status"] = status
         if status == "live" and was != "live" and s["owner"] is not None:
             C.notify(s["owner"], s, "studio", "%s is live!" % s["name"],
-                     "Your studio is now on Health Booker. Share your page and welcome your first students.", "#studio/" + s["slug"])
+                     "Your studio is now on ArviBook. Share your page and welcome your first students.", "#studio/" + s["slug"])
     if featured is not None:
         s["featured"] = bool(featured)
     return C.ok()

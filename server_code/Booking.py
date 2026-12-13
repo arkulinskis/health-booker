@@ -1,6 +1,6 @@
 """Students: book, waitlist, cancel, buy passes, sign waivers, the practice journal, reviews, inbox, friend passes.
 
-Payments: Health Booker doesn't take card payments yet. A pass bought online is "pay at the studio"
+Payments: ArviBook doesn't take card payments yet. A pass bought online is "pay at the studio"
 (paid=False) and the front desk marks it paid; free offers are paid at once.
 """
 import datetime as dt

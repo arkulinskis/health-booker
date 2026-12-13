@@ -1,4 +1,4 @@
-"""Shared rules and row -> dict helpers for Health Booker (no callables here).
+"""Shared rules and row -> dict helpers for ArviBook (no callables here).
 
 Who can do what at a studio:
   - platform admins (users.is_admin) can manage every studio
