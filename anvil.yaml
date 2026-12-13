@@ -1168,10 +1168,9 @@ db_schema:
     server: full
     title: Waivers
 metadata:
-  description: Find and book yoga classes across Montréal studios with one account. Studios get scheduling, passes, teacher
-    subs and pay, with no commission and no contract.
-  logo_img: asset:icon-512.png
-  title: 'ArviBook: book yoga classes across Montréal studios'
+  description: "Find and book yoga classes across Montréal studios with one account. Studios get scheduling, passes, teacher subs and pay, with no commission and no contract."
+  logo_img: "asset:icon-512.png"
+  title: "ArviBook: book yoga classes across Montréal studios"
 name: ArviBook
 native_deps:
   head_html: |
