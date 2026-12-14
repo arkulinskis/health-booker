@@ -141,6 +141,12 @@ def text(node, value):
     node.textContent = "" if value is None else str(value)
 
 
+def one_dp(x):
+    """A number with at most one decimal (8.3, 9.5, 12): browser floats can print as 8.3000000000000."""
+    s = "%.1f" % float(x or 0)
+    return s[:-2] if s.endswith(".0") else s
+
+
 def _el(tag, cls=None, value=None):
     e = window.document.createElement(tag)
     if cls:

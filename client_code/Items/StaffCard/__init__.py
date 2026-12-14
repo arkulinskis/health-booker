@@ -21,7 +21,7 @@ class StaffCard(StaffCardTemplate):
         self.nums.visible = bool(t.get("teaches"))
         if t.get("teaches"):
             hb.text(d["n_classes"], t.get("classes", 0))
-            hb.text(d["n_avg"], t.get("avg", 0))
+            hb.text(d["n_avg"], hb.one_dp(t.get("avg", 0)))
             hb.text(d["n_pay"], hb.money0(t.get("pay")))
             hb.text(d["n_rating"], ("%.1f" % t["rating"]) if t.get("rating_n") else "–")
             rule = "Pay: %s per class" % hb.money0(t.get("pay_base"))

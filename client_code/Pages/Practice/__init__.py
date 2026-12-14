@@ -35,7 +35,7 @@ class Practice(PracticeTemplate):
         hb.text(dn["k_month"], s["month"])
         hb.text(dn["k_streak"], s["streak"])
         hb.text(dn["k_streak_word"], ("week" if s["streak"] == 1 else "weeks") + " in a row")
-        hb.text(dn["k_hours"], s["hours"])
+        hb.text(dn["k_hours"], hb.one_dp(s["hours"]))
         hb.text(dn["k_mood"], hb.MOODS[int(round(s["mood"])) - 1] if s["mood"] else "–")
         hb.text(dn["k_mood_note"], "Average of your reflections" if s["mood"] else "Add a reflection after class")
         live = [p for p in d["passes"] if p.get("state") in ("active", "paused")]
