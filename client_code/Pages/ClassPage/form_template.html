@@ -1,72 +1,72 @@
-<anvil-form layout="Health_Booker.Layouts.Shell">
+<anvil-form layout="ArviBook.Layouts.Shell">
   <anvil-block slot="content">
     <div class="ui-wrap" anvil:name="page">
-      <div class="ui-narrow" anvil:name="not_found"><div class="ui-empty"><i class="ic ic-calendar"></i><h2>That class isn't on the schedule any more</h2><p>It may have been moved or cancelled.</p><a class="ui-btn primary" href="#discover">Find another class</a></div></div>
+      <div class="ui-narrow" anvil:name="not_found"><div class="ui-empty"><i class="ic ic-calendar"></i><h2>That class isn't on the schedule any more</h2><p>It may have been moved or cancelled.</p><a href="#discover" class="ui-btn primary">Find another class</a></div></div>
       <div anvil:name="main">
-        <a class="ui-btn ghost sm cl-back" href="#discover" anvil:name="back_link"><i class="ic ic-back"></i><span anvil:dom-node="back_text"></span></a>
+        <a href="#discover" class="ui-btn ghost sm cl-back" anvil:name="back_link"><i class="ic ic-back"></i><span anvil:dom-node="back_text"></span></a>
         <div class="cl-grid">
           <div>
             <div class="cl-top">
               <h1 anvil:dom-node="title"></h1>
-              <div class="cl-when" anvil:dom-node="when"></div>
+              <div anvil:dom-node="when" class="cl-when"></div>
             </div>
-            <div class="hb-tags" anvil:dom-node="tags"></div>
+            <div anvil:dom-node="tags" class="hb-tags"></div>
             <div class="cl-facts">
               <div class="cl-fact"><small>Level</small><b anvil:dom-node="level"></b></div>
               <div class="cl-fact"><small>Intensity</small><span anvil:dom-node="leaves"></span> <b anvil:dom-node="intensity"></b></div>
-              <div class="cl-fact"><small>Where</small><b anvil:dom-node="room"></b><div class="small muted" anvil:dom-node="hood"></div></div>
-              <div class="cl-fact"><small>Mats</small><b anvil:dom-node="mats"></b><div class="small muted" anvil:dom-node="waiting"></div></div>
+              <div class="cl-fact"><small>Where</small><b anvil:dom-node="room"></b><div anvil:dom-node="hood" class="small muted"></div></div>
+              <div class="cl-fact"><small>Mats</small><b anvil:dom-node="mats"></b><div anvil:dom-node="waiting" class="small muted"></div></div>
             </div>
-            <p class="cl-about" anvil:dom-node="about"></p>
+            <p anvil:dom-node="about" class="cl-about"></p>
             <p class="small muted" anvil:name="address"><i class="ic ic-pin"></i> <span anvil:dom-node="address_text"></span></p>
             <div class="ui-card cl-teacher-card" anvil:name="teacher_card">
-              <div class="cl-teacher"><span class="ui-avatar" anvil:dom-node="t_initials"></span>
+              <div class="cl-teacher"><span anvil:dom-node="t_initials" class="ui-avatar"></span>
                 <div><div class="ui-row between"><h3 anvil:dom-node="t_name"></h3>
-                  <anvil-component type="Button" name="tfollow_button" prop:text="Follow" prop:role='["btn", "btn-sm", "ic-heart"]'></anvil-component></div>
-                  <p class="muted cl-bio" anvil:dom-node="t_bio"></p></div>
+                  <anvil-component type="Button" name="tfollow_button" prop:text="Follow" prop:role='["btn","btn-sm","ic-heart"]'></anvil-component></div>
+                <p anvil:dom-node="t_bio" class="muted cl-bio"></p></div>
               </div>
-              <anvil-component type="RepeatingPanel" name="reviews_panel" prop:item_template="Health_Booker.Items.ReviewCard" prop:role='["cl-reviews"]'></anvil-component>
+              <anvil-component type="RepeatingPanel" name="reviews_panel" prop:item_template="ArviBook.Items.ReviewCard" prop:role='["cl-reviews"]'></anvil-component>
             </div>
-            <anvil-component type="Button" name="roster_button" prop:text="Class list and check-in" prop:role='["btn", "ic-users", "cl-roster"]'></anvil-component>
+            <anvil-component type="Button" name="roster_button" prop:text="Class list and check-in" prop:role='["btn","ic-users","cl-roster"]'></anvil-component>
           </div>
           <aside class="ui-card cl-book">
             <div class="cl-cancelled" anvil:name="cancelled_box"><i class="ic ic-x"></i> <span anvil:dom-node="cancelled_text"></span></div>
-            <div anvil:name="booked_box" class="cl-stack">
+            <div class="cl-stack" anvil:name="booked_box">
               <div class="cl-status"><h3><i class="ic ic-check"></i><span anvil:dom-node="booked_title"></span></h3>
-                <p class="small" anvil:dom-node="booked_line"></p>
-                <p class="small muted" anvil:dom-node="booked_note"></p></div>
-              <anvil-component type="Button" name="reflect_button" prop:role='["btn", "btn-primary", "btn-block", "ic-heart"]'></anvil-component>
+              <p anvil:dom-node="booked_line" class="small"></p>
+              <p anvil:dom-node="booked_note" class="small muted"></p></div>
+              <anvil-component type="Button" name="reflect_button" prop:role='["btn","btn-primary","btn-block","ic-heart"]'></anvil-component>
               <div class="ui-row" anvil:name="booked_actions">
-                <anvil-component type="Button" name="ics_button" prop:text="Calendar" prop:role='["btn", "ic-download"]'></anvil-component>
-                <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn", "btn-danger", "ic-x"]'></anvil-component>
+                <anvil-component type="Button" name="ics_button" prop:text="Calendar" prop:role='["btn","ic-download"]'></anvil-component>
+                <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn","btn-danger","ic-x"]'></anvil-component>
               </div>
-              <anvil-component type="Button" name="invite_button" prop:text="Invite a friend to the mat next to you" prop:role='["btn", "btn-block", "ic-share"]'></anvil-component>
+              <anvil-component type="Button" name="invite_button" prop:text="Invite a friend to the mat next to you" prop:role='["btn","btn-block","ic-share"]'></anvil-component>
             </div>
-            <div anvil:name="wait_box" class="cl-stack">
+            <div class="cl-stack" anvil:name="wait_box">
               <div class="cl-status wait"><h3><i class="ic ic-clock"></i><span anvil:dom-node="wait_title"></span></h3>
-                <p class="small">We'll move you in automatically if a mat opens up, and message you. If that happens inside the cancel window, you can still cancel for free.</p></div>
-              <anvil-component type="Button" name="leave_button" prop:text="Leave the waitlist" prop:role='["btn", "btn-danger", "ic-x"]'></anvil-component>
+              <p class="small">We'll move you in automatically if a mat opens up, and message you. If that happens inside the cancel window, you can still cancel for free.</p></div>
+              <anvil-component type="Button" name="leave_button" prop:text="Leave the waitlist" prop:role='["btn","btn-danger","ic-x"]'></anvil-component>
             </div>
             <div class="cl-stack" anvil:name="late_box">
-              <div class="cl-status late"><h3>Late cancel</h3><p class="small" anvil:dom-node="late_text">You cancelled inside the window. Something came up? Ask the studio: they can forgive it.</p></div>
-              <anvil-component type="Button" name="ask_button" prop:text="Ask to forgive" prop:role='["btn", "btn-block", "ic-heart"]'></anvil-component>
+              <div class="cl-status late"><h3>Late cancel</h3><p anvil:dom-node="late_text" class="small">You cancelled inside the window. Something came up? Ask the studio: they can forgive it.</p></div>
+              <anvil-component type="Button" name="ask_button" prop:text="Ask to forgive" prop:role='["btn","btn-block","ic-heart"]'></anvil-component>
             </div>
             <div class="ui-note" anvil:name="past_box">This class has finished.</div>
-            <div anvil:name="book_box" class="cl-stack">
+            <div class="cl-stack" anvil:name="book_box">
               <div class="cl-with" anvil:name="with_box">
-                <span class="ui-avatar" anvil:dom-node="with_initials"></span>
-                <div class="grow"><b anvil:dom-node="with_title"></b><p class="small muted" anvil:dom-node="with_text"></p>
-                  <anvil-component type="RepeatingPanel" name="near_panel" prop:item_template="Health_Booker.Items.Chip" prop:role='["hb-chips"]'></anvil-component></div>
+                <span anvil:dom-node="with_initials" class="ui-avatar"></span>
+                <div class="grow"><b anvil:dom-node="with_title"></b><p anvil:dom-node="with_text" class="small muted"></p>
+                <anvil-component type="RepeatingPanel" name="near_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips"]'></anvil-component></div>
               </div>
-              <div class="ui-row between"><h3 anvil:dom-node="book_title"></h3><span class="hb-left" anvil:dom-node="left"></span></div>
+              <div class="ui-row between"><h3 anvil:dom-node="book_title"></h3><span anvil:dom-node="left" class="hb-left"></span></div>
               <p class="small muted" anvil:name="pick_hint">Tap a mat to pick your spot, or leave it and take any free mat.</p>
-              <anvil-component type="RepeatingPanel" name="passes_panel" prop:item_template="Health_Booker.Items.PassChoice" prop:role='["cl-pass"]'></anvil-component>
+              <anvil-component type="RepeatingPanel" name="passes_panel" prop:item_template="ArviBook.Items.PassChoice" prop:role='["cl-pass"]'></anvil-component>
               <div class="ui-note" anvil:name="pass_note"><span anvil:dom-node="pass_note_text"></span></div>
               <p class="small muted" anvil:name="ws_note"><span anvil:dom-node="ws_note_text"></span></p>
-              <anvil-component type="Button" name="book_button" prop:role='["btn", "btn-primary", "btn-lg", "btn-block", "ic-check"]'></anvil-component>
-              <p class="small muted cl-free" anvil:dom-node="free_note"></p>
+              <anvil-component type="Button" name="book_button" prop:role='["btn","btn-primary","btn-lg","btn-block","ic-check"]'></anvil-component>
+              <p anvil:dom-node="free_note" class="small muted cl-free"></p>
             </div>
-            <anvil-component type="Health_Booker.Components.MatGrid" name="mats"></anvil-component>
+            <anvil-component type="ArviBook.Components.MatGrid" name="mats"></anvil-component>
           </aside>
         </div>
       </div>

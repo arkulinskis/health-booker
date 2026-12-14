@@ -1,9 +1,9 @@
 <div class="mg-tab">
   <div class="ui-row mg-range">
-    <div class="ui-seg" role="group" aria-label="Period">
-      <button type="button" anvil:name="r7" anvil:on-dom:click="self.range_click" data-days="7">7 days</button>
-      <button type="button" anvil:name="r28" anvil:on-dom:click="self.range_click" data-days="28">4 weeks</button>
-      <button type="button" anvil:name="r90" anvil:on-dom:click="self.range_click" data-days="90">3 months</button>
+    <div role="group" aria-label="Period" class="ui-seg">
+      <button type="button" anvil:on-dom:click="self.range_click" data-days="7" anvil:name="r7">7 days</button>
+      <button type="button" anvil:on-dom:click="self.range_click" data-days="28" anvil:name="r28">4 weeks</button>
+      <button type="button" anvil:on-dom:click="self.range_click" data-days="90" anvil:name="r90">3 months</button>
     </div>
   </div>
   <div class="hb-kpis">
@@ -15,15 +15,15 @@
     <div class="hb-kpi"><b anvil:dom-node="k_mood"></b><span>how students leave</span><small anvil:dom-node="k_mood_n"></small></div>
   </div>
   <div class="mg-ins">
-    <div class="ui-card"><h3>Passes sold per day</h3><p class="sub" anvil:dom-node="rev_note"></p><anvil-component type="Health_Booker.Components.Chart" name="cols_chart"></anvil-component></div>
-    <div class="ui-card"><h3>By kind of pass</h3><p class="sub">Where the money comes from.</p><anvil-component type="Health_Booker.Components.Chart" name="kind_chart"></anvil-component>
-      <p class="muted" anvil:name="no_sales">No sales in this period.</p></div>
-    <div class="ui-card"><h3>When classes fill up</h3><p class="sub">Average fill by day and hour. Darker = fuller.</p><anvil-component type="Health_Booker.Components.Chart" name="fill_chart"></anvil-component></div>
-    <div class="ui-card"><h3>Intro offers that stick</h3><p class="sub" anvil:dom-node="funnel_note"></p><anvil-component type="Health_Booker.Components.Chart" name="funnel_chart"></anvil-component>
-      <p class="small muted mg-friend"><i class="ic ic-gift"></i> <span anvil:dom-node="friend"></span></p></div>
+    <div class="ui-card"><h3>Passes sold per day</h3><p anvil:dom-node="rev_note" class="sub"></p><anvil-component type="ArviBook.Components.Chart" name="cols_chart"></anvil-component></div>
+    <div class="ui-card"><h3>By kind of pass</h3><p class="sub">Where the money comes from.</p><anvil-component type="ArviBook.Components.Chart" name="kind_chart"></anvil-component>
+    <p class="muted" anvil:name="no_sales">No sales in this period.</p></div>
+    <div class="ui-card"><h3>When classes fill up</h3><p class="sub">Average fill by day and hour. Darker = fuller.</p><anvil-component type="ArviBook.Components.Chart" name="fill_chart"></anvil-component></div>
+    <div class="ui-card"><h3>Intro offers that stick</h3><p anvil:dom-node="funnel_note" class="sub"></p><anvil-component type="ArviBook.Components.Chart" name="funnel_chart"></anvil-component>
+    <p class="small muted mg-friend"><i class="ic ic-gift"></i> <span anvil:dom-node="friend"></span></p></div>
     <div class="ui-card"><h3>Classes people love</h3><p class="sub">Ranked by average fill.</p>
-      <anvil-component type="RepeatingPanel" name="top_panel" prop:item_template="Health_Booker.Items.TableRow"></anvil-component></div>
+    <anvil-component type="RepeatingPanel" name="top_panel" prop:item_template="ArviBook.Items.TableRow"></anvil-component></div>
     <div class="ui-card"><h3>Teachers</h3><p class="sub">Classes taught and average students in this period.</p>
-      <anvil-component type="RepeatingPanel" name="teachers_panel" prop:item_template="Health_Booker.Items.TableRow"></anvil-component></div>
+    <anvil-component type="RepeatingPanel" name="teachers_panel" prop:item_template="ArviBook.Items.TableRow"></anvil-component></div>
   </div>
 </div>

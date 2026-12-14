@@ -1,17 +1,17 @@
-<anvil-form layout="Health_Booker.Layouts.Shell">
+<anvil-form layout="ArviBook.Layouts.Shell">
   <anvil-block slot="content">
     <div class="ui-wrap" anvil:name="page">
-      <div class="ui-narrow" anvil:name="none"><div class="ui-empty"><i class="ic ic-door"></i><h2>You don't run a studio yet</h2><p>Open one in two minutes.</p><a class="ui-btn primary" href="#open">Open a studio</a></div></div>
+      <div class="ui-narrow" anvil:name="none"><div class="ui-empty"><i class="ic ic-door"></i><h2>You don't run a studio yet</h2><p>Open one in two minutes.</p><a href="#open" class="ui-btn primary">Open a studio</a></div></div>
       <div anvil:name="main">
         <div class="mg-top">
           <div><h1 anvil:dom-node="name"></h1><p class="muted mg-role"><span anvil:dom-node="role"></span> <span class="ui-badge warn" anvil:name="status_badge"><span anvil:dom-node="status_text"></span></span></p></div>
           <div class="mg-links">
             <anvil-component type="DropDown" name="studio_box"></anvil-component>
-            <a class="ui-btn sm" anvil:name="page_link" href="#discover"><i class="ic ic-external"></i>Studio page</a>
-            <a class="ui-btn sm" anvil:name="kiosk_link" href="#manage"><i class="ic ic-tablet"></i>Check-in kiosk</a>
+            <a href="#discover" class="ui-btn sm" anvil:name="page_link"><i class="ic ic-external"></i>Studio page</a>
+            <a href="#manage" class="ui-btn sm" anvil:name="kiosk_link"><i class="ic ic-tablet"></i>Check-in kiosk</a>
           </div>
         </div>
-        <nav class="ui-tabs" aria-label="Back office">
+        <nav aria-label="Back office" class="ui-tabs">
           <a href="#manage" anvil:name="tab_today"><i class="ic ic-sun"></i>Today</a>
           <a href="#manage" anvil:name="tab_schedule"><i class="ic ic-calendar"></i>Schedule</a>
           <a href="#manage" anvil:name="tab_clients"><i class="ic ic-users"></i>Clients</a>
