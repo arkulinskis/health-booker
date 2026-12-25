@@ -126,7 +126,8 @@ class Discover(DiscoverTemplate):
         rows = [c for c in d["classes"] if c["_day"] == st["day"] and self.matches(c)]
         self.list_panel.items = [{"c": c, "mine": d["mine"].get(c["id"]), "mode": "market", "host": self} for c in rows]
         self.empty.visible = not rows
-        self.count_label.text = "%s on %s" % (hb.plural(len(rows), "class", "classes"), hb.rel_day(st["day"] + "T12:00:00"))
+        day = hb.rel_day(st["day"] + "T12:00:00")
+        self.count_label.text = "%s %s" % (hb.plural(len(rows), "class", "classes"), day.lower() if day in ("Today", "Tomorrow") else "on " + day)
         n_on = len([k for k, v in st["on"].items() if v]) + sum(1 for k in ("time", "style", "hood") if st[k])
         self.clear_button.visible = bool(n_on)
         self.clear_button.text = "Clear " + hb.plural(n_on, "filter")
