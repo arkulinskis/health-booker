@@ -24,7 +24,7 @@
     const links = $$('.hb-class').filter((c) => /mats? left/.test(c.innerText) && !/Only/.test(c.innerText)).map((c) => c.querySelector('h3 a').getAttribute('href'));
     window.SEED = { open: links[3] || links[0], home: '#practice', usual: links[2] };
     await open(links[2]);
-    const mat = await until(() => $$('.hb-mat').filter((m) => !m.disabled && !/gap/.test(m.className)).sort(() => Math.random() - 0.5)[0], 'a free mat');
+    const mat = await until(() => $$('.hb-mat').filter((m) => !m.disabled && !/gap/.test(m.className)).slice(innerWidth < 700 ? -1 : 0)[0], 'a free mat');
     mat.click(); await sleep(400);
     btn(/^Book mat/).click();
     let m = await until(() => modal(/waiver|sign/i), 'waiver');
@@ -38,6 +38,6 @@
     btn(/^Close$/, true).click(); await sleep(700);
     return window.SEED;
   } catch (e) {
-    return { error: String(e && e.message || e) };
+    return { error: String(e && e.message || e) + ' | page says: ' + $$('.anvil-alert, .alert, .modal').filter(seen).map((x) => x.innerText).join(' / ').slice(0, 300) };
   }
 })();
