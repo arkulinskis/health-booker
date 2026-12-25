@@ -1422,3 +1422,9 @@ anvil-dropzone { display: contents; }
 .rm-mat.on small { display: block; font-weight: 400; font-size: .75rem; color: var(--c-muted); }
 .rm-mat.in { background: var(--c-brand); color: var(--c-brand-ink); }
 .rm-mat.in small { color: inherit; }
+/* a class: on a phone the booking comes right after the room, not after the reviews */
+.cl-grid { grid-template-areas: "a side" "b side"; grid-template-rows: auto 1fr; row-gap: 0; }
+.cl-a { grid-area: a; min-width: 0; }
+.cl-b { grid-area: b; min-width: 0; }
+.cl-book { grid-area: side; }
+@media (max-width: 900px) { .cl-grid { grid-template-areas: "a" "side" "b"; grid-template-rows: none; } .cl-book { margin-top: 14px; } }

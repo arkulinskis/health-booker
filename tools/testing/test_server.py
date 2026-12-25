@@ -534,6 +534,16 @@ ok(call("sign_waiver", "sage-and-stone", "Bea Usual"))
 r = ok(call("usual_book", ids_, free_)); assert r["booked"] == len(ids_) and r["results"][0]["spot"] == free_, r
 assert T.passes.get_by_id(pk["id"])["credits_left"] == pk["credits_total"] - len(ids_)
 assert call("usual_preview", yin.get_id(), free_)["weeks"][0]["state"] == "mine"
+# change mat: a free one is fine, a taken or blocked one isn't, and never someone else's booking
+mine_ = [b for b in T.bookings.search(klass=yin, user=bea) if b["status"] == "booked"][0]
+used_ = {b["spot"] for b in T.bookings.search(klass=yin) if b["status"] in ("booked", "checked_in", "no_show") and b["spot"]}
+to_ = [x for x in ("A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4") if x not in used_ and x not in (yin["room"]["blocked"] or [])][0]
+assert ok(call("change_mat", mine_.get_id(), to_))["booking"]["spot"] == to_ and mine_["spot"] == to_
+assert not call("change_mat", mine_.get_id(), sorted(used_ - {free_})[0])["ok"] and not call("change_mat", mine_.get_id(), "Z9")["ok"]
+as_user(ana)
+assert not call("change_mat", mine_.get_id(), free_)["ok"], "someone else's booking"
+as_user(bea)
+ok(call("change_mat", mine_.get_id(), free_))
 other_ = next(iter(T.classes.search(studio=T.studios.get(slug="fleuve-yoga"))))
 assert not call("usual_book", [ids_[0], other_.get_id()])["ok"], "one class at one studio"
 assert len(ids_) >= 4, "the demo studio publishes a month, so the usual has weeks to show"

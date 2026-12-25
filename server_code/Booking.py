@@ -65,6 +65,35 @@ def _spot_in_room(spot, room):
     return 1 <= r <= (room["rows"] or 0) and 1 <= col <= (room["cols"] or 0)
 
 
+@tables.in_transaction
+def _move(b, spot):
+    """Another free mat for a booking that stays as it is. Inside a transaction, so two people can't end up on one mat."""
+    c = b["klass"]
+    room = c["room"]
+    if room is None or spot in (room["blocked"] or []) or not _spot_in_room(spot, room):
+        return "That mat isn't in this room."
+    for x in app_tables.bookings.search(klass=c, spot=spot):
+        if x["status"] in Mo.TAKES_MAT and x != b:
+            return "Someone just took that mat. Pick another one."
+    b.update(spot=spot, updated=C.now())
+    return None
+
+
+@anvil.server.callable(require_user=True)
+def change_mat(booking_id, spot):
+    """Move your own booking to another free mat, until class starts. Nothing else about the booking changes."""
+    me = C.require_user()
+    b = _own_booking(booking_id, me)
+    if b is None or b["status"] != "booked":
+        return C.fail("You don't have a mat in this class any more.")
+    if b["klass"]["status"] != "scheduled" or C.aware(b["start"]) < C.now():
+        return C.fail("This class has started, so mats can't be changed here.")
+    if b["klass"]["kind"] == "workshop":
+        return C.fail("Workshops don't have chosen mats.")
+    err = _move(b, C.text(spot, 4).upper())
+    return C.fail(err) if err else C.ok(booking=Mo.booking_dict(b))
+
+
 @anvil.server.callable(require_user=True)
 def book_class(class_id, pass_id=None, spot=None, wl_hours=0):
     """Book a mat, or join the waitlist when the class is full (wl_hours: the student's own cut-off)."""

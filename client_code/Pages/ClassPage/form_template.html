@@ -5,7 +5,7 @@
       <div anvil:name="main">
         <a href="#discover" class="ui-btn ghost sm cl-back" anvil:name="back_link"><i class="ic ic-back"></i><span anvil:dom-node="back_text"></span></a>
         <div class="cl-grid">
-          <div>
+          <div class="cl-a">
             <div class="cl-top">
               <h1 anvil:dom-node="title"></h1>
               <div anvil:dom-node="when" class="cl-when"></div>
@@ -19,6 +19,8 @@
               </div>
               <details class="cl-plan" anvil:name="plan"><summary>Show the mats as buttons</summary><anvil-component type="ArviBook.Components.MatGrid" name="mats"></anvil-component></details>
             </div>
+          </div>
+          <div class="cl-b">
             <p anvil:dom-node="about" class="cl-about"></p>
             <dl class="cl-facts">
               <div><dt>Level</dt><dd anvil:dom-node="level"></dd></div>

@@ -116,7 +116,8 @@ class ClassPage(ClassPageTemplate):
             self.booked_actions.visible = not past
             self.invite_button.visible = not past
             self.usual_button.visible = not past and c.get("kind") != "workshop"
-            self.draw_room(mine=b.get("spot"))
+            move = not past and b["status"] == "booked" and c.get("kind") != "workshop" and (c.get("left") or 0) > 0
+            self.draw_room(mine=b.get("spot"), selected=self.spot if move else None, pick=self.pick_spot if move else None)
             return
         if b and b["status"] == "waitlist":
             self.wait_box.visible = True
@@ -185,15 +186,16 @@ class ClassPage(ClassPageTemplate):
         others = max(0, (c.get("booked") or 0) - len(taken))
         say = "Mat %s is yours. " % mine if mine else ""
         if selected:
-            say = "Mat %s is free." % selected
+            say = ("Mat %s is free. You are on %s now." % (selected, mine)) if mine else "Mat %s is free." % selected
         else:
             say += hb.plural(len(taken), "mat") + " taken"
             say += (", and %s will take any free one (the rolled mats by the wall)." % hb.plural(others, "more person", "more people")) if others else "."
             if pick:
-                say += " Tap a free mat."
+                say += " Tap a free mat to move there." if mine else " Tap a free mat."
         hb.text(self.dom_nodes["room_say"], say)
         self.room_button.visible = bool(selected)
-        self.room_button.text = "Book mat %s" % selected if selected else "Book"
+        booked = bool(d.get("booking")) and d["booking"]["status"] == "booked"
+        self.room_button.text = (("Move to mat %s" if mine else "Take mat %s") if booked else "Book mat %s") % selected if selected else "Book"
         state.set_control_attr(self.room_button, "aria-label", self.room_button.text)
 
     def draw_with(self, full):
@@ -254,7 +256,20 @@ class ClassPage(ClassPageTemplate):
 
     @handle("room_button", "click")
     def room_button_click(self, **event_args):
-        self.book_button_click()
+        b = self.d.get("booking")
+        if not b or b["status"] != "booked":
+            self.book_button_click()
+            return
+        self.room_button.enabled = False
+        spot = self.spot
+        try:
+            r = state.call("change_mat", b["id"], spot)
+        finally:
+            self.room_button.enabled = True
+        self.spot = None
+        if r:
+            state.toast("Mat %s is yours now." % spot, "ok")
+        self.load()  # also after "someone just took that mat": the room shows who is where now
 
     @handle("wl_box", "change")
     def wl_box_change(self, **event_args):
