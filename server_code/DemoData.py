@@ -215,7 +215,7 @@ def ensure_loaded():
             C.set_setting("demo_claim", None)
             raise
         return
-    for _ in range(25):
+    for _ in range(12):  # a call may last 30 seconds in all, and this one still has its own work to do
         if state() != "never":
             return
         time.sleep(1)
@@ -325,6 +325,8 @@ def load():
     _kindness(ctx, now)
     for st in ctx["studios"].values():
         _rating(st["row"])
+    C.set_setting("demo_filled", today.isoformat())           # a fresh load needs neither the daily fill
+    C.set_setting("demo_dedupe_v1", C.now().isoformat())      # nor the old clean-up, so the first visit skips both
     C.set_setting("demo", "loaded")
     return counts()
 

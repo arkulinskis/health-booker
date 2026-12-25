@@ -252,7 +252,8 @@ class ClassPage(ClassPageTemplate):
             self.book_button.enabled = self.room_button.enabled = True
         if b:
             self.spot = None
-            self.load()
+        if b or state.me():
+            self.load()  # also when it didn't work: someone may have taken that mat in the meantime (a free one stays chosen)
 
     @handle("room_button", "click")
     def room_button_click(self, **event_args):
