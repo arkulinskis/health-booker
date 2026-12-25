@@ -279,7 +279,9 @@ def roster(class_id):
                        "wl_at": C.iso(b["wl_at"]), "milestone": n_visits in (10, 25, 50, 100)})
     order = {"checked_in": 0, "booked": 0, "no_show": 1, "late": 2, "waitlist": 3}
     people.sort(key=lambda x: (order.get(x["status"], 4), x["wl_at"] or "", x["name"]))
-    return {"class": Mo.class_dict(c), "people": people, "can_manage": manage}
+    room = c["room"]
+    return {"class": Mo.class_dict(c), "people": people, "can_manage": manage,
+            "room": {"rows": room["rows"], "cols": room["cols"], "blocked": room["blocked"] or []} if room is not None else None}
 
 
 @anvil.server.callable(require_user=True)

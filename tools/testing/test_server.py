@@ -153,6 +153,7 @@ bad(call("get_studio", "nope"))
 sg = call("get_studio", "sage-and-stone")
 assert sg["classes"] and sg["products"] and sg["teachers"] and sg["reviews"] and not sg["can_manage"]
 assert any(p["intro_only"] and p["eligible"] for p in sg["products"])
+assert sg["next_room"]["class"]["id"] in {c["id"] for c in sg["classes"]} and set(sg["next_room"]) == {"class", "demo", "room", "taken"}
 assert M["DemoData"].top_up() == 0, "top-up does nothing when the schedule is far enough ahead"
 cands = [c for c in sg["classes"] if c["left"] > 3 and c["kind"] == "class" and c["start"] > (now + _dt.timedelta(days=1)).isoformat()]
 c0 = cands[0]

@@ -43,6 +43,7 @@ class ClassRow(ClassRowTemplate):
         left, low = hb.spots(c)
         hb.text(d["left"], left)
         d["left"].className = "hb-left" + (" low" if low else "")
+        hb.mat_dots(d["mats"], c)
         booked = mine in ("booked", "checked_in")
         self.state_booked.visible = booked
         self.state_wait.visible = mine == "waitlist"

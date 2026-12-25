@@ -95,7 +95,7 @@ def get_studio(slug):
             "classes": [Mo.class_dict(c, staff, studios, rooms) for c in rows], "teachers": teachers,
             "reviews": [_review(r) for r in reviews[:12]], "products": products,
             "mine": _my_states(me, rows), "follows": _follows(me), "passes": passes,
-            "waiver": bool(me and C.waiver(s, me)),
+            "waiver": bool(me and C.waiver(s, me)), "next_room": _room_soon(rows[:12]),
             "can_manage": Mo.can_manage(s, me), "visited": visited}
 
 
@@ -143,13 +143,19 @@ def open_room():
     """The landing page's room: the next class with free mats, as it is booked right now (real studios first).
     Mat names only, never who booked them. None when nothing is on."""
     now = C.now()
+    return _room_soon(app_tables.classes.search(start=q.between(now + dt.timedelta(minutes=30), now + dt.timedelta(days=3)), status="scheduled"))
+
+
+def _room_soon(classes):
+    """The best class to show in 3D: real studios before demo ones, a room with people before an empty one, then the soonest."""
     best = None
-    for c in app_tables.classes.search(start=q.between(now + dt.timedelta(minutes=30), now + dt.timedelta(days=3)), status="scheduled"):
+    now = C.now()
+    for c in classes:
         s, room = c["studio"], c["room"]
-        if s is None or s["status"] != "live" or room is None or c["kind"] == "workshop":
+        if s is None or s["status"] != "live" or room is None or c["kind"] == "workshop" or C.aware(c["start"]) < now:
             continue
         cap, booked = c["capacity"] or 0, c["booked"] or 0
-        if cap - booked < 2 or not 8 <= (room["rows"] or 0) * (room["cols"] or 0) <= 40:
+        if cap - booked < 2 or not 6 <= (room["rows"] or 0) * (room["cols"] or 0) <= 40:
             continue
         rank = (bool(s["is_demo"]), booked < 4, C.aware(c["start"]))
         if best is None or rank < best[0]:

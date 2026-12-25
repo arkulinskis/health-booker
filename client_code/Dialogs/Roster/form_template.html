@@ -1,6 +1,11 @@
 <div class="ui hb-dialog hb-roster-dlg">
   <h2 anvil:dom-node="title" class="dlg-h"></h2>
   <p anvil:dom-node="summary" class="muted"></p>
+  <details class="rm-map" anvil:name="map_part"><summary>Who is on which mat</summary>
+    <p class="small muted">Seen from where you teach, front row nearest to you. Tap a name to check them in.</p>
+    <div class="rm-grid" anvil:dom-node="map"></div>
+    <p class="small muted" anvil:dom-node="map_note"></p>
+  </details>
   <anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="ArviBook.Items.RosterPerson" prop:role='["hb-roster"]'></anvil-component>
   <div class="ui-empty" anvil:name="nobody"><i class="ic ic-mat"></i><h3>No one booked yet</h3><p>Bookings show up here as they come in.</p></div>
   <div anvil:name="wait_part">

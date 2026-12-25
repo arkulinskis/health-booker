@@ -92,6 +92,24 @@ class Studio(StudioTemplate):
         hb.text(dn["good"], "Cancel for free up to %s hours before class. %s Pay the studio at your first visit." % (
             s.get("cancel_hours"), "Your waiver is signed." if d.get("waiver") else "You'll sign a short waiver the first time you book."))
         self.powered.visible = self.solo
+        self._draw_room()
+
+    def _draw_room(self):
+        """The next class with free mats, as it is booked right now. Tapping a free mat opens the class with it chosen."""
+        n = self.d.get("next_room")
+        self.scene.visible = bool(n)
+        self.hero.classes["has-scene"] = bool(n)
+        if not n:
+            return
+        c: dict = n["class"]
+        self.room3d.draw(n["room"], n.get("taken"), c.get("booked"), self.d["studio"].get("accent"), on_pick=self._mat)
+        hb.text(self.dom_nodes["next_title"], c["title"])
+        left, _ = hb.spots(c)
+        hb.text(self.dom_nodes["next_text"], "%s, %s." % (hb.when(c["start"]), left))
+        state.set_attr(self.next_link, "href", router.href("class", c["id"], "solo" if self.solo else ""))
+
+    def _mat(self, spot):
+        router.go("class", self.d["next_room"]["class"]["id"], "mat", spot, "solo" if self.solo else "")
 
     # ---- tabs
     def _draw_schedule(self):

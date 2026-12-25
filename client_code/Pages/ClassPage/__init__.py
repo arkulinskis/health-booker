@@ -20,7 +20,7 @@ class ClassPage(ClassPageTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.id = args[0] if args else ""
-        self.solo = len(args) > 1 and args[1] == "solo"
+        self.solo = "solo" in args[1:]
         self.invite = args[2] if len(args) > 2 and args[1] == "with" else None
         if self.solo:
             hb.loose(window.document.documentElement).classList.add("hb-solo")

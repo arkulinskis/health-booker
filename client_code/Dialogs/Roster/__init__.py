@@ -1,4 +1,5 @@
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import RosterTemplate
 from ... import hb, state
@@ -36,6 +37,53 @@ class Roster(RosterTemplate):
         self.wait_panel.items = [{"title": p["name"], "sub": "Joined " + hb.ago(p.get("wl_at")), "who": str(i + 1)}
                                  for i, p in enumerate(waiting)]
         self.walkin.visible = mgr
+        self._draw_map(d.get("room"), people)
+
+    def _draw_map(self, room, people):
+        """The room with first names on the mats, as the teacher sees it (row A nearest, their left is the students' right)."""
+        here = {p["spot"]: p for p in people if p.get("spot") and p["status"] in ("booked", "checked_in", "no_show")}
+        self.map_part.visible = bool(room and here)
+        if not room or not here:
+            return
+        box = self.dom_nodes["map"]
+        box.textContent = ""
+        rows, cols = int(room.get("rows") or 1), int(room.get("cols") or 1)
+        box.style.setProperty("--cols", str(cols))
+        blocked = room.get("blocked") or []
+        for r in range(rows - 1, -1, -1):
+            for k in range(cols, 0, -1):
+                spot = "%s%d" % (chr(65 + r), k)
+                p = here.get(spot)
+                node = hb.loose(window.document.createElement("button" if p else "span"))
+                node.className = "rm-mat" + (" gap" if spot in blocked else "") + (" on" if p else "")
+                if p:
+                    inside = p["status"] == "checked_in"
+                    node.type = "button"
+                    node.className += " in" if inside else ""
+                    parts = p["name"].split(" ")
+                    twin = len([x for x in here.values() if x["name"].split(" ")[0] == parts[0]]) > 1
+                    name = parts[0] + (" %s." % parts[-1][:1] if twin and len(parts) > 1 else "")
+                    more = ["first visit"] if p.get("first_visit") else []
+                    more += ["health note"] if p.get("health") else []
+                    more += ["no-show"] if p["status"] == "no_show" else []
+                    hb.text(node, name)
+                    if more:
+                        small = hb.loose(window.document.createElement("small"))
+                        small.textContent = ", ".join(more)
+                        node.appendChild(small)
+                    node.setAttribute("aria-pressed", "true" if inside else "false")
+                    node.setAttribute("aria-label", "%s, mat %s%s, %s" % (p["name"], spot, "".join(", " + m for m in more), "checked in" if inside else "not here yet"))
+                    node.addEventListener("click", self._tapper(p["id"], "booked" if inside else "checked_in"))
+                elif spot not in blocked:
+                    node.textContent = spot
+                box.appendChild(node)
+        free = len([p for p in people if not p.get("spot") and p["status"] in ("booked", "checked_in")])
+        hb.text(self.dom_nodes["map_note"], "%s without a chosen mat." % hb.plural(free, "person", "people") if free else "")
+
+    def _tapper(self, booking_id, status):
+        def tap(event):
+            self.attend(booking_id, status)
+        return tap
 
     def attend(self, booking_id, status):
         self.changed = True

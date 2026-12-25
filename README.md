@@ -88,8 +88,9 @@ with a waitlist. All fictional; removable in Admin → Demo data.
 
 - **Book my usual:** the same weekly class and the same mat for the coming weeks. Every week's outcome is shown first (your mat,
   another mat, waitlist, cancelled, no pass left), then one tap books them all (`Dialogs/Usual`, `server_code/Weekly.py`).
-- **The studio in 3D** (landing, class page, Practice): the real room with its mats, people and pillars from the bookings. Tap a
+- **The studio in 3D** (landing, studio page, class page, Practice): the real room with its mats, people and pillars from the bookings. Tap a
   free mat to choose it; the flat plan with normal buttons stays right below (`theme/assets/hb-nd.js`, `Components/Room3D`).
+- **Who is on which mat:** the class list shows first names on the mats as the teacher sees them; tap one to check them in.
 - **Waitlist cut-off:** "only until 2 hours before"; after that nobody is moved in (`bookings.wl_hours`).
 - **Calendar link:** one private address for Google, Apple or Outlook; bookings, changes and cancellations follow, with a
   reminder. It can be replaced or switched off (`/_/api/calendar/<token>.ics`).

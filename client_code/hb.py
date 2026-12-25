@@ -418,3 +418,17 @@ def by_day(rows, start_of=None):
             last = k
         groups[-1]["rows"].append(r)
     return groups
+
+
+def mat_dots(node, c):
+    """One small mark per mat in the class, filled when it's taken (decoration: the number of free mats is written next to it)."""
+    node.textContent = ""
+    cap = int(c.get("capacity") or 0)
+    if not 0 < cap <= 40:
+        return
+    taken = min(cap, int(c.get("booked") or 0))
+    for i in range(cap):
+        dot = loose(window.document.createElement("i"))
+        if i < taken:
+            dot.className = "on"
+        node.appendChild(dot)

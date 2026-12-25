@@ -669,7 +669,7 @@ html.ui-dark .acc-moss { --acc: #b3c47d; --acc-soft: #282e19; }
 .ds-search :is(.ui-ic, .ic) { position: absolute; left: 13px; top: 14px; color: var(--c-faint); }
 .ds-bar select { min-width: 150px; }
 .ds-count { margin: 16px 0 0; color: var(--c-muted); font-size: .9rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-.ds-match { background: linear-gradient(120deg, var(--c-accent-soft), var(--c-brand-soft)); border: 0; border-radius: var(--radius); padding: 16px 18px; display: flex; gap: 14px; align-items: center; cursor: pointer; width: 100%; text-align: left; font: inherit; color: var(--c-ink); margin-top: 16px; }
+.ds-match { background: none; border: 0; border-radius: var(--radius-sm); padding: 10px 0; display: flex; gap: 14px; align-items: center; cursor: pointer; width: 100%; text-align: left; font: inherit; color: var(--c-ink); margin-top: 16px; }
 .ds-match :is(.ui-ic, .ic) { width: 26px; height: 26px; color: var(--c-accent); }
 .ds-match b { display: block; }
 :is(.ds-studios, .anvil-role-ds-studios > div) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
@@ -1389,3 +1389,36 @@ anvil-dropzone { display: contents; }
 .pf-invites { margin: 18px 4px; }
 .st-plain { margin: 16px 0 0; }
 @media (max-width: 900px) { .gr-row { grid-template-columns: 1fr 1fr; } .gr-what, .gr-say { grid-column: 1 / -1; } .gr-spark { grid-column: 1 / -1; } }
+
+/* New Dawn: schedules as one open list (no card per class), the studio page with its room */
+.hb-class { background: none; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; padding: 18px 4px; box-shadow: none; }
+.hb-class::before { display: none; }
+.hb-class:hover { border-color: var(--c-line); background: color-mix(in srgb, var(--acc, var(--c-brand)) 7%, transparent); }
+.hb-class .hb-meta .hb-dot { margin-right: 6px; }
+:is(.hb-list, .anvil-role-hb-list > div) { gap: 0; }
+.hb-mats { max-width: 134px; justify-content: flex-end; }
+.hb-mats i { width: 6px; height: 10px; border-width: 1px; border-radius: 2px; border-color: var(--c-faint); }
+.hb-mats i.on { background: var(--acc, var(--c-brand)); border-color: var(--acc, var(--c-brand)); }
+.ds-day { background: none; border-color: transparent; }
+.ds-day:hover { background: var(--c-surface-2); }
+.ds-match:hover b { text-decoration: underline; }
+.ds-match .muted { margin-left: 0; }
+.st-hero.has-scene { background: none; border-bottom: 0; }
+.st-hero.has-scene::before, .st-hero.has-scene::after { display: none; }
+.st-scene { position: relative; min-width: 0; }
+.st-scene .hbn-host { position: relative; inset: auto; height: clamp(300px, 46vh, 440px); }
+.st-next { margin: 4px 0 0; color: var(--c-muted); }
+.st-next b { color: var(--c-ink); }
+.st-next a { color: var(--c-brand); font-weight: 600; white-space: nowrap; }
+@media (min-width: 900px) { .has-scene .st-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 48px; align-items: center; padding-bottom: 14px; } .st-next { text-align: center; } }
+@media (max-width: 640px) { .hb-mats { display: none; } }
+/* the class list as a room: first names on the mats */
+.rm-map { margin: 4px 0 18px; }
+.rm-map summary { cursor: pointer; font-weight: 600; color: var(--c-brand); padding: 8px 0; }
+.rm-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.rm-mat { display: grid; place-content: center; text-align: center; min-height: 58px; border-radius: 8px; border: 1px dashed var(--c-line); font: 400 .8rem/1.2 var(--font-body); color: var(--c-faint); background: none; padding: 4px; overflow: hidden; overflow-wrap: anywhere; }
+.rm-mat.gap { visibility: hidden; }
+.rm-mat.on { border: 1px solid var(--c-brand); color: var(--c-ink); font-weight: 600; cursor: pointer; }
+.rm-mat.on small { display: block; font-weight: 400; font-size: .75rem; color: var(--c-muted); }
+.rm-mat.in { background: var(--c-brand); color: var(--c-brand-ink); }
+.rm-mat.in small { color: inherit; }

@@ -4,7 +4,7 @@
       <div class="ui-wrap ui-narrow" anvil:name="not_found"><div class="ui-empty"><i class="ic ic-door"></i><h2>That studio isn't on ArviBook</h2><p>It may have closed, or the link is wrong.</p><a href="#discover/studios" class="ui-btn primary">See all studios</a></div></div>
       <div class="st-preview" anvil:name="preview"><i class="ic ic-lock"></i> <span anvil:dom-node="preview_text"></span></div>
       <section class="st-hero" anvil:name="hero">
-        <div class="ui-wrap">
+        <div class="ui-wrap st-top"><div class="st-who">
           <a href="#discover/studios" class="ui-btn ghost sm st-back" anvil:name="back_link"><i class="ic ic-back"></i>All studios</a>
           <h1 anvil:dom-node="name"></h1>
           <p anvil:dom-node="tagline" class="tag"></p>
@@ -17,6 +17,10 @@
             <anvil-component type="Button" name="follow_button" prop:text="Follow" prop:role='["btn","ic-heart"]'></anvil-component>
             <anvil-component type="Button" name="share_button" prop:text="Share" prop:role='["btn","ic-share"]'></anvil-component>
             <a href="#manage" class="ui-btn primary" anvil:name="manage_link"><i class="ic ic-door"></i>Manage studio</a>
+          </div></div>
+          <div class="st-scene" anvil:name="scene">
+            <anvil-component type="ArviBook.Components.Room3D" name="room3d"></anvil-component>
+            <p class="st-next"><b anvil:dom-node="next_title"></b> <span anvil:dom-node="next_text"></span> <a href="#discover" anvil:name="next_link">Pick a mat</a></p>
           </div>
         </div>
       </section>
