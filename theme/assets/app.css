@@ -1428,3 +1428,4 @@ anvil-dropzone { display: contents; }
 .cl-b { grid-area: b; min-width: 0; }
 .cl-book { grid-area: side; }
 @media (max-width: 900px) { .cl-grid { grid-template-areas: "a" "side" "b"; grid-template-rows: none; } .cl-book { margin-top: 14px; } }
+.cl-b { padding-top: 20px; }
