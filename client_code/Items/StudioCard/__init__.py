@@ -31,6 +31,14 @@ class StudioCard(StudioCardTemplate):
         if intro:
             hb.text(d["intro_name"], "New here? " + (intro.get("name") or ""))
             hb.text(d["intro_price"], hb.money(intro.get("price")))
+        n = s.get("next_room")
+        self.room_part.visible = self.next_part.visible = bool(n)
+        self.cover.classes["has-room"] = bool(n)
+        if n:
+            c: dict = n["class"]
+            self.room3d.sketch(n["room"], n.get("taken"), c.get("booked"), s.get("accent"))
+            hb.text(d["next_title"], c["title"])
+            hb.text(d["next_text"], "%s, %s" % (hb.when(c["start"]), hb.spots(c)[0]))
         self.fav_button.visible = bool(it.get("me"))
         fav = bool(it.get("fav"))
         self.fav_button.text = "Unfollow " + s["name"] if fav else "Follow " + s["name"]

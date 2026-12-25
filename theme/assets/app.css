@@ -1429,3 +1429,16 @@ anvil-dropzone { display: contents; }
 .cl-book { grid-area: side; }
 @media (max-width: 900px) { .cl-grid { grid-template-areas: "a" "side" "b"; grid-template-rows: none; } .cl-book { margin-top: 14px; } }
 .cl-b { padding-top: 20px; }
+/* a studio in Discover: its own next room instead of a coloured card */
+.ds-studio { background: none; border: 0; border-radius: 0; overflow: visible; }
+.ds-studio h3 a:hover { text-decoration: underline; }
+.ds-studio .in { padding: 12px 4px 18px; }
+.ds-cover { border-radius: var(--radius); }
+.ds-cover.has-room { height: 210px; background: none; overflow: visible; }
+.ds-cover.has-room::before, .ds-cover.has-room::after { display: none; }
+.ds-room { position: absolute; inset: 0; transition: transform var(--dur-base, 220ms) var(--ease-out); }
+.ds-studio:hover .ds-room { transform: translateY(-4px); }
+.ds-next { margin: 0; color: var(--c-muted); }
+.ds-next b { color: var(--c-ink); }
+:is(.ds-studios, .anvil-role-ds-studios > div) { gap: 28px 32px; }
+@media (prefers-reduced-motion: reduce) { .ds-studio:hover .ds-room { transform: none; } }

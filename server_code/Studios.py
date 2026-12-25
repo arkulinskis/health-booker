@@ -66,6 +66,8 @@ def discover(start_iso=None, days=7):
     rows.sort(key=lambda c: C.aware(c["start"]))
     cards = [Mo.studio_card(s, _intro(s)) for s in live.values()]
     cards.sort(key=lambda s: (not s["featured"], -(s["rating"] or 0)))
+    for card in cards[:24]:  # each studio's next room, drawn on its card (one small search per studio)
+        card["next_room"] = _room_soon([c for c in rows if c["studio"]["slug"] == card["slug"]][:12])
     return {"classes": [Mo.class_dict(c, staff, studios, rooms) for c in rows], "studios": cards,
             "mine": _my_states(me, rows), "follows": _follows(me), "styles": Mo.STYLES, "tags": Mo.TAGS,
             "neighbourhoods": sorted(set(s["neighbourhood"] for s in cards if s["neighbourhood"])),
