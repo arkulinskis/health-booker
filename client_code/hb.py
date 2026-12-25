@@ -349,7 +349,7 @@ def invite(b):
     c = b.get("class") or {}
     text = "I'm going to %s on %s. Come practise with me!" % (c.get("title") or "yoga", when(c["start"]) if c.get("start") else "")
     nav = loose(window.navigator)
-    if getattr(nav, "share", None) and window.matchMedia("(pointer: coarse)").matches:
+    if getattr(nav, "share", None) and loose(window).matchMedia("(pointer: coarse)").matches:
         try:
             nav.share({"title": c.get("title") or "ArviBook", "text": text, "url": url})
             return

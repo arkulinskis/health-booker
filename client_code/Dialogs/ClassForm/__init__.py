@@ -100,6 +100,7 @@ class ClassForm(ClassFormTemplate):
                    "level": self.level_box.selected_value, "teacher_id": self.teacher_box.selected_value,
                    "room_id": self.room_box.selected_value,
                    "start": str(window.HBD.fmt.toIso(str(self.date_box.text)[:10], self.time_box.text)),
+                   "tz": str(window.HBD.fmt.tz()),
                    "minutes": self._int(self.minutes_box, 60), "capacity": self._int(self.capacity_box, 12),
                    "kind": self.kind_box.selected_value, "price": self._int(self.price_box, 0),
                    "intensity": self.intensity_box.selected_value, "heated": bool(self.heated_box.checked),

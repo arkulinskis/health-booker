@@ -128,6 +128,30 @@ def refill_free(studio):
     return bool(flag(studio, "refill_free", True))
 
 
+WL_CHOICES = (0, 1, 2, 4, 12)  # "only move me in until N hours before class" (0 = right up to the start)
+
+
+def wl_hours(b):
+    """The waitlist cut-off a student chose for this booking, in hours before class (0 = any time)."""
+    return float(flag(b, "wl_hours", 0) or 0)
+
+
+def wl_closed(b, klass):
+    """True once a waiting student's own cut-off has passed: they are never moved in after it."""
+    h = wl_hours(b)
+    return bool(h) and C.now() > C.aware(klass["start"]) - dt.timedelta(hours=h)
+
+
+def set_wl_hours(b, hours):
+    """Save the cut-off. False while the live database doesn't have the column yet (Schema Mismatch not accepted)."""
+    try:
+        b["wl_hours"] = hours
+        return True
+    except Exception as e:
+        print("wl_hours not saved: %r" % (e,))
+        return False
+
+
 def kindness_table():
     """The kindness-requests table, or None while the live database doesn't have it yet."""
     try:
@@ -252,6 +276,8 @@ def promote(klass):
     for b in waiting:
         if booked >= (klass["capacity"] or 0):
             break
+        if wl_closed(b, klass):
+            continue  # their own cut-off passed: the mat goes to the next person
         p = b["pass_used"]
         if p is None or not covers(p, klass):
             alt = usable_passes(b["user"], klass)
@@ -279,13 +305,14 @@ def booking_dict(b, klass_d=None):
     pos = None
     if b["status"] == "waitlist" and k is not None:
         ahead = [w for w in app_tables.bookings.search(klass=k, status="waitlist")
-                 if C.aware(w["wl_at"] or w["created"]) < C.aware(b["wl_at"] or b["created"])]
+                 if C.aware(w["wl_at"] or w["created"]) < C.aware(b["wl_at"] or b["created"]) and not wl_closed(w, k)]
         pos = len(ahead) + 1
     p = b["pass_used"]
     return {"id": b.get_id(), "status": b["status"], "spot": b["spot"] or "", "first_visit": bool(b["first_visit"]),
             "class": klass_d or (class_dict(k) if k else None), "pass_name": p["name"] if p else "",
             "mood": b["mood"], "note": b["note"] or "", "reviewed": bool(b["reviewed"]), "waitlist_pos": pos,
-            "grace": bool(b["grace"]), "cancel_by": C.iso(cutoff),
+            "grace": bool(b["grace"]), "wl_hours": wl_hours(b),
+            "wl_closed": bool(b["status"] == "waitlist" and k is not None and wl_closed(b, k)), "cancel_by": C.iso(cutoff),
             "late_if_cancel": bool(cutoff and C.now() > cutoff and not b["grace"] and b["status"] == "booked")}
 
 

@@ -125,7 +125,7 @@ def _with_friend(c, invite, me, taken):
         spot = b["spot"] or ""
         near = []
         room = c["room"]
-        if spot and room is not None and b["status"] != "waitlist":
+        if len(spot) > 1 and room is not None and b["status"] != "waitlist":
             row, col = spot[0].upper(), int(spot[1:]) if spot[1:].isdigit() else 0
             blocked = set(room["blocked"] or [])
             options = ["%s%d" % (row, col - 1), "%s%d" % (row, col + 1),
@@ -136,6 +136,31 @@ def _with_friend(c, invite, me, taken):
         return {"name": C.first_name(b["user"]), "spot": spot if b["status"] != "waitlist" else "",
                 "waiting": b["status"] == "waitlist", "near": near[:4]}
     return None
+
+
+@anvil.server.callable
+def open_room():
+    """The landing page's room: the next class with free mats, as it is booked right now (real studios first).
+    Mat names only, never who booked them. None when nothing is on."""
+    now = C.now()
+    best = None
+    for c in app_tables.classes.search(start=q.between(now + dt.timedelta(minutes=30), now + dt.timedelta(days=3)), status="scheduled"):
+        s, room = c["studio"], c["room"]
+        if s is None or s["status"] != "live" or room is None or c["kind"] == "workshop":
+            continue
+        cap, booked = c["capacity"] or 0, c["booked"] or 0
+        if cap - booked < 2 or not 8 <= (room["rows"] or 0) * (room["cols"] or 0) <= 40:
+            continue
+        rank = (bool(s["is_demo"]), booked < 4, C.aware(c["start"]))
+        if best is None or rank < best[0]:
+            best = (rank, c)
+    if best is None:
+        return None
+    c = best[1]
+    room = c["room"]
+    return {"class": Mo.class_dict(c), "demo": bool(c["studio"]["is_demo"]),
+            "room": {"rows": room["rows"], "cols": room["cols"], "blocked": room["blocked"] or [], "name": room["name"]},
+            "taken": [b["spot"] for b in app_tables.bookings.search(klass=c) if b["status"] in Mo.TAKES_MAT and b["spot"]]}
 
 
 @anvil.server.callable
@@ -165,7 +190,7 @@ def get_class(class_id, invite=None):
     products = Mo.shop(me, s)
     following = _follows(me)
     booking = Mo.booking_dict(mine, d) if mine else None
-    if booking and mine["status"] == "late":
+    if booking and mine is not None and mine["status"] == "late":
         asks = Mo.kindness_rows(booking=mine)
         booking["kindness"] = asks[0]["status"] if asks else ""
     return {"class": d, "teacher": teacher, "reviews": [_review(r) for r in reviews[:4]],

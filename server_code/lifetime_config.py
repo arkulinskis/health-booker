@@ -8,13 +8,19 @@
     FREE_CAPS  the same limits for free users, e.g. {"scans": 3}
 Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
 """
-APP_NAME = "Health Booker"
+APP_NAME = "ArviBook Studio pack"
 FREE = [
-    "Every paid feature, for good",
+    "Schedule, passes, waitlists, class lists, subs, pay and insights",
+    "Your own booking page and a plain schedule page",
+    "Every export of your data",
+    "Everything for students",
 ]
 PAID = [
-    "Every paid feature, for good",
+    "Fill a quiet class: who to invite, and one tap to invite them",
+    "Schedule check-up: which classes to keep, move or repeat",
+    "Your live schedule on your own website, from one line of code",
+    "Works for every studio you own, and for your front desk",
 ]
-PRICE = 34
+PRICE = 149
 CAPS = {}
 FREE_CAPS = {}

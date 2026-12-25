@@ -515,9 +515,87 @@ if "legal_server" in M:
     ok(call("legal_accept", st["version"], "signup"))
     assert ana["legal_source"] == "signup" and call("legal_state")["accepted_version"] == st["version"]
 
+# ---------------------------------------------------------------------------------- New Dawn: my usual, waitlist cut-off, calendar, public pages, Studio pack
+from urllib.parse import quote as _q
+bea = T.users.add_row(email="bea@example.com", enabled=True, display_name="Bea Usual", signed_up=now, is_admin=False)
+as_user(bea)
+yin = sorted([c for c in T.classes.search(studio=sage_, title="Yin & Yoga Nidra") if c["start"] > now + dt.timedelta(hours=13)], key=lambda c: c["start"])[0]
+p0 = call("usual_preview", yin.get_id())
+assert p0["weeks"][0]["state"] in ("nopass", "full"), p0["weeks"]
+pack_ = [p for p in T.products.search(studio=sage_, kind="pack")][0]
+pk = ok(call("buy_product", pack_.get_id()))["pass_"]
+free_ = [s for s in ("A1", "A2", "B1", "B2", "C1", "C2") if s not in {b["spot"] for b in T.bookings.search(klass=yin)} and s not in (yin["room"]["blocked"] or [])][0]
+p1 = call("usual_preview", yin.get_id(), free_)
+ids_ = [w["id"] for w in p1["weeks"] if w["state"] == "open"]
+assert ids_ and p1["weeks"][0]["spot"] == free_, p1["weeks"]
+r = call("usual_book", ids_, free_); assert r["need"] == "waiver"
+ok(call("sign_waiver", "sage-and-stone", "Bea Usual"))
+r = ok(call("usual_book", ids_, free_)); assert r["booked"] == len(ids_) and r["results"][0]["spot"] == free_, r
+assert T.passes.get_by_id(pk["id"])["credits_left"] == pk["credits_total"] - len(ids_)
+assert call("usual_preview", yin.get_id(), free_)["weeks"][0]["state"] == "mine"
+other_ = next(iter(T.classes.search(studio=T.studios.get(slug="fleuve-yoga"))))
+assert not call("usual_book", [ids_[0], other_.get_id()])["ok"], "one class at one studio"
+# the waitlist cut-off: once it has passed, the mat goes to nobody / the next person
+ful = [c for c in T.classes.search(studio=sage_) if c["start"] > now and c["waiting"] and c["booked"] >= c["capacity"]][0]
+for b in T.bookings.search(klass=ful, status="waitlist"):
+    b["status"] = "cancelled"
+bk = ok(call("book_class", ful.get_id(), None, None, 4))["booking"]
+assert bk["status"] == "waitlist" and bk["wl_hours"] == 4
+assert not call("waitlist_cutoff", bk["id"], 7)["ok"]
+old_ = ful["start"]; ful["start"] = now + dt.timedelta(hours=3)
+next(b for b in T.bookings.search(klass=ful, status="booked"))["status"] = "cancelled"
+assert M["Model"].promote(ful) == [], "past the student's own cut-off: not moved in"
+assert ok(call("waitlist_cutoff", bk["id"], 2))["booking"]["status"] == "booked", "a longer window moves them in"
+ful["start"] = old_
+# calendar link
+cal = ok(call("calendar_set", "on"))["cal"]; tok = cal["path"].split("/")[-1]
+ep = anvil.server.ENDPOINTS["/calendar/:token"]
+def _txt(resp):
+    b = resp.body
+    return b.get_bytes().decode("utf-8") if hasattr(b, "get_bytes") else str(b)
+ics = _txt(ep(token=tok)); assert ics.count("BEGIN:VEVENT") >= len(ids_) and "TRIGGER:-PT120M" in ics
+assert all(len(x.encode("utf-8")) <= 75 for x in ics.split("\r\n"))
+ok(call("calendar_set", "new")); assert ep(token=tok).status == 404, "the old link stops working"
+assert ep(token="").status == 404 and ep(token="x" * 30).status == 404
+# public pages
+PP = M["PublicPages"]
+h_ = _txt(PP.studio_page("sage-and-stone")); assert "Yin &amp; Yoga Nidra" in h_ and "noindex" in h_ and "example studio" in h_.lower()
+assert PP.studio_page("kula-laval").status == 404 and PP.studio_page("nope").status == 404
+assert "Yoga in Montr" in _txt(PP.city_page("montreal")) and PP.city_page("atlantis").status == 404
+assert "sage-and-stone" not in PP.sitemap(), "example studios stay out of the sitemap"
+assert '"on": true' in _txt(PP.embed_js("sage-and-stone"))
+# weekly repeats keep their clock time when the clocks change
+wl_ = M["Manage"]._weeks_later(dt.datetime(2027, 3, 8, 23, 0, tzinfo=dt.timezone.utc), 1, "America/Toronto")
+assert wl_.hour == 22, wl_
+# Studio pack
+denied("grow", "sage-and-stone")
+denied("fill_suggest", yin.get_id())
+as_user(sage_["owner"])
+g = call("grow", "sage-and-stone"); assert g["pack"] and g["rows"] and g["total"] == len(g["rows"])
+hit = None
+for q_ in g["quiet"]:
+    f_ = call("fill_suggest", q_["id"])
+    if f_["people"]:
+        hit = (q_["id"], f_["people"]); break
+if hit:
+    print("fill_suggest:", hit[1][0]["why"])
+    assert not call("fill_invite", hit[0], ["[1,1]"])["ok"]
+    assert ok(call("fill_invite", hit[0], [hit[1][0]["id"]]))["sent"] == 1
+    assert hit[1][0]["id"] not in [p["id"] for p in call("fill_suggest", hit[0])["people"]], "one invitation a week"
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_x"
+g = call("grow", "sage-and-stone"); assert not g["pack"] and g["rows"] == [] and g["embed"] == "" and g["look"] >= 0
+assert call("fill_suggest", yin.get_id())["need"] == "pack"
+assert '"on": false' in _txt(PP.embed_js("sage-and-stone"))
+del anvil.secrets.SECRETS["stripe_secret_key"]
+as_user(bea)
+assert call("invites_allowed") is True and call("invites_allowed", False) is False and call("invites_allowed", True) is True
+as_user(None)
+o_ = call("open_room"); assert o_ is None or o_["demo"] is True
+as_user(admin)
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "discover", "get_studio", "get_class", "friend_pass_get", "lifetime_status", "lifetime_confirm"}
+PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "discover", "get_studio", "get_class", "friend_pass_get", "open_room", "lifetime_status", "lifetime_confirm"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

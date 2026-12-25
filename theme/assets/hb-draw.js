@@ -35,6 +35,7 @@
     hour: function (iso) { return D(iso).getHours(); },
     ms: function (iso) { return D(iso).getTime(); },
     now: function () { return Date.now(); },
+    tz: function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } },
     nowIso: function () { return new Date().toISOString(); },
     /* date + time inputs -> ISO (local time); and back */
     toIso: function (date, time) { return new Date(date + 'T' + time).toISOString(); },

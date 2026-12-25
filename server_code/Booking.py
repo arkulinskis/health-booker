@@ -66,7 +66,8 @@ def _spot_in_room(spot, room):
 
 
 @anvil.server.callable(require_user=True)
-def book_class(class_id, pass_id=None, spot=None):
+def book_class(class_id, pass_id=None, spot=None, wl_hours=0):
+    """Book a mat, or join the waitlist when the class is full (wl_hours: the student's own cut-off)."""
     me = C.require_user()
     c = C.row_by_id(app_tables.classes, class_id)
     if c is None or c["status"] != "scheduled" or not Mo.visible(c["studio"], me):
@@ -93,6 +94,23 @@ def book_class(class_id, pass_id=None, spot=None):
     b, err = _book(me, c, p, spot)
     if err:
         return C.fail(err)
+    if b["status"] == "waitlist" and wl_hours in Mo.WL_CHOICES and wl_hours and not Mo.set_wl_hours(b, wl_hours):
+        return C.ok(booking=Mo.booking_dict(b), note="You're on the waitlist, but the cut-off couldn't be saved yet.")
+    return C.ok(booking=Mo.booking_dict(b))
+
+
+@anvil.server.callable(require_user=True)
+def waitlist_cutoff(booking_id, hours):
+    """The student's own rule for one waitlist: "only move me in until N hours before class"."""
+    me = C.require_user()
+    b = _own_booking(booking_id, me)
+    if b is None or b["status"] != "waitlist":
+        return C.fail("You're not on this waitlist any more.")
+    if hours not in Mo.WL_CHOICES:
+        return C.fail("Choose one of the times in the list.")
+    if not Mo.set_wl_hours(b, hours):
+        return C.fail("The cut-off can't be saved yet. Leave the waitlist if you can't make a late move.")
+    Mo.promote(b["klass"])  # a longer window can open a mat that is free right now
     return C.ok(booking=Mo.booking_dict(b))
 
 
@@ -191,7 +209,8 @@ def my_practice():
                              C.by_id(app_tables.rooms.search()))
     now = C.now()
     upcoming, history, late = [], [], []
-    for b in app_tables.bookings.search(user=me):
+    rows = list(app_tables.bookings.search(user=me))
+    for b in rows:
         k = b["klass"]
         if k is None:
             continue
@@ -224,8 +243,21 @@ def my_practice():
     for d in late:
         d["kindness"] = asked.get(d["id"], "")
         d["can_ask"] = not d["kindness"] and (C.parse_iso(d["class"]["start"]) or now) >= now - dt.timedelta(days=KIND_DAYS)
-    return {"upcoming": upcoming, "history": history[:200], "late": late[:20], "passes": passes, "follows": follows,
+    from . import Weekly
+    nxt = [d for d in upcoming if d["status"] == "booked"][:1]
+    return {"usuals": Weekly.usuals(me, rows), "next_room": _next_room(nxt[0]["class"]["id"]) if nxt else None,
+            "upcoming": upcoming, "history": history[:200], "late": late[:20], "passes": passes, "follows": follows,
             "friend_passes": sent, "moods": {str(k): v for k, v in MOODS.items()}}  # Anvil can only send string keys
+
+
+def _next_room(class_id):
+    """The room of the next class with the mats people picked (mat names only, never who)."""
+    c = C.row_by_id(app_tables.classes, class_id)
+    room = c["room"] if c is not None else None
+    if room is None:
+        return None
+    return {"rows": room["rows"], "cols": room["cols"], "blocked": room["blocked"] or [], "name": room["name"],
+            "taken": [b["spot"] for b in app_tables.bookings.search(klass=c) if b["status"] in Mo.TAKES_MAT and b["spot"]]}
 
 
 @anvil.server.callable(require_user=True)

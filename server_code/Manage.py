@@ -7,6 +7,7 @@ Every callable starts with _studio_for(slug) / _class_for(id), which checks the 
 import csv
 import datetime as dt
 import io
+import zoneinfo
 
 import anvil.server
 from anvil.tables import app_tables
@@ -137,6 +138,18 @@ def _room(r):
             "capacity": (r["rows"] or 0) * (r["cols"] or 0) - len(r["blocked"] or [])}
 
 
+def _weeks_later(start, weeks, tz_name):
+    """The same clock time N weeks later in the studio's time zone, so a 6 pm class stays at 6 pm when clocks change."""
+    try:
+        tz = zoneinfo.ZoneInfo(tz_name) if isinstance(tz_name, str) and tz_name else None
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        tz = None
+    if tz is None:
+        return start + dt.timedelta(weeks=weeks)
+    local = start.astimezone(tz).replace(tzinfo=None) + dt.timedelta(weeks=weeks)
+    return local.replace(tzinfo=tz).astimezone(dt.timezone.utc)
+
+
 def _class_values(s, data):
     title = C.text(data.get("title"), 70)
     if len(title) < 3:
@@ -198,7 +211,7 @@ def save_class(slug, data):
     series = "s%d" % int(C.now().timestamp() * 1000)
     for i in range(weeks):
         v = dict(vals)
-        v["start"] = vals["start"] + dt.timedelta(weeks=i)
+        v["start"] = _weeks_later(vals["start"], i, data.get("tz"))
         app_tables.classes.add_row(studio=s, series=series, orig_teacher=vals["teacher"], booked=0, waiting=0,
                                    status="scheduled", cancel_note="", is_demo=False, **v)
     return C.ok(count=weeks)

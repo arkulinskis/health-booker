@@ -113,6 +113,11 @@ db_schema:
         width: 200
       name: is_demo
       type: bool
+    - admin_ui:
+        order: 18
+        width: 200
+      name: wl_hours
+      type: number
     indexes: []
     server: full
     title: Bookings
@@ -1294,7 +1299,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/icons.css?v=efe79bf8f4">
     <link rel="stylesheet" href="_/theme/app.css?v=29bf11b390">
     <script src="_/theme/app-kit.js?v=885d91650c"></script>
-    <script src="_/theme/hb-draw.js?v=c79387211b"></script>
+    <script src="_/theme/hb-draw.js?v=39ae500932"></script>
 package_name: ArviBook
 runtime_options:
   client_version: '3'
