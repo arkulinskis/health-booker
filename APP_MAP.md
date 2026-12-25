@@ -56,6 +56,9 @@ around them with an offset instead of whole files.
   ClassPage `#class/<id>/with/<code>` (with_box + near_panel chips), `hb.invite` (Web Share on touch, else copy).
 - Tests: `python tools/check.py`; `python -I tools/ui_test.py` runs tools/ui/smoke.js (every address signed out / member /
   admin, a booking end to end) at 1280 and 390 px.
+- **New Dawn (Dec 2026):** `server_code/Weekly.py` (book my usual, calendar feed), `PublicPages.py` (/schedule, /yoga, /schedules.xml,
+  /embed), `Grow.py` (Studio pack, $149 once), `Lifetime.py`; client: `Components/Room3D` + `theme/assets/hb-nd.js`, `Dialogs/Usual`,
+  `Dialogs/CalendarLink`, `Dialogs/FillClass`, `Tabs/Grow`. The tables below are older than this: regenerate the map after the merge.
 <!-- /NOTES -->
 
 ## Pages (`client_code/router.py`)

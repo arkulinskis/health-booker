@@ -84,6 +84,22 @@ Mile End Movement, and Kula Laval in review), 18 teachers, ~140 students, three 
 rolling schedule ~12 days ahead (topped up automatically), reviews, an open and a filled sub request, a full class
 with a waitlist. All fictional; removable in Admin → Demo data.
 
+## New Dawn (December 2026)
+
+- **Book my usual:** the same weekly class and the same mat for the coming weeks. Every week's outcome is shown first (your mat,
+  another mat, waitlist, cancelled, no pass left), then one tap books them all (`Dialogs/Usual`, `server_code/Weekly.py`).
+- **The studio in 3D** (landing, class page, Practice): the real room with its mats, people and pillars from the bookings. Tap a
+  free mat to choose it; the flat plan with normal buttons stays right below (`theme/assets/hb-nd.js`, `Components/Room3D`).
+- **Waitlist cut-off:** "only until 2 hours before"; after that nobody is moved in (`bookings.wl_hours`).
+- **Calendar link:** one private address for Google, Apple or Outlook; bookings, changes and cancellations follow, with a
+  reminder. It can be replaced or switched off (`/_/api/calendar/<token>.ics`).
+- **Plain schedule pages** without JavaScript: `/schedule/<slug>`, `/yoga/<city>`, listed in `/schedules.xml` (demo studios are labelled and
+  kept out of search engines) (`server_code/PublicPages.py`).
+- **Studio pack, $149 once** (Manage -> Grow): schedule check-up, fill a quiet class (students can switch invitations off in Profile),
+  the live schedule on the studio's own website. Off (all open to everyone) until the App Secret `stripe_secret_key` exists.
+  Students never pay ArviBook (`server_code/Grow.py`, `Lifetime.py`, `lifetime_config.py`).
+- **Fixed:** weekly repeats kept the wrong clock time after a daylight saving change; two first visitors at once loaded the demo twice.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/health-booker`.

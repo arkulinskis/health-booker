@@ -9,8 +9,11 @@ All names, studios, addresses and reviews are made up.
 """
 import datetime as dt
 import random
+import time
 
+import anvil.tables as tables
 from anvil.tables import app_tables
+import anvil.tables.query as q
 
 from . import common as C
 from . import Model as Mo
@@ -25,6 +28,8 @@ DEMO_TABLES = ["notices", "friend_passes", "follows", "subs", "reviews", "bookin
                "classes", "staff", "rooms", "studios"]
 STUDIO_TABLES = ["notices", "friend_passes", "subs", "reviews", "bookings", "waivers", "passes", "products", "classes", "rooms"]
 AHEAD = 12
+LONG = "sage-and-stone"  # publishes a month at a time, so "Book my usual" has weeks to show
+LONG_AHEAD = 33
 HISTORY = {"sage-and-stone": 21}
 
 FIRST = ["Camille", "Noah", "Léa", "Arjun", "Sofia", "Gabriel", "Hannah", "Mathis", "Zoé", "Ethan", "Amira", "Lucas",
@@ -186,9 +191,34 @@ def state():
     return C.get_setting("demo", "never")  # "never" | "loaded" | "removed"
 
 
+@tables.in_transaction
+def _claim_load():
+    """True for exactly one of the visitors who arrive while the demo is still empty (a claim older than 3 minutes is dead)."""
+    if state() != "never":
+        return False
+    old = C.get_setting("demo_claim")
+    if old and C.now() - C.parse_iso(old) < dt.timedelta(minutes=3):
+        return False
+    C.set_setting("demo_claim", C.now().isoformat())
+    return True
+
+
 def ensure_loaded():
-    if state() == "never":
-        load()
+    """First visit ever: load the demo once. Two first visitors at the same moment used to load it twice, which broke
+    every studio page ("More than one row matched"); now the second one waits for the first."""
+    if state() != "never":
+        return
+    if _claim_load():
+        try:
+            load()
+        except Exception:
+            C.set_setting("demo_claim", None)
+            raise
+        return
+    for _ in range(25):
+        if state() != "never":
+            return
+        time.sleep(1)
 
 
 def _email(handle):
@@ -288,8 +318,9 @@ def load():
     _passes(ctx, rng, now)
     for slug, st in ctx["studios"].items():
         first = today - dt.timedelta(days=HISTORY.get(slug, 3))
-        _make_classes(st, first, today + dt.timedelta(days=AHEAD), rng, ctx["members"].get(slug, []))
+        _make_classes(st, first, today + dt.timedelta(days=_ahead(slug)), rng, ctx["members"].get(slug, []))
     C.set_setting("demo_through", (today + dt.timedelta(days=AHEAD)).isoformat())
+    C.set_setting("demo_through_long", (today + dt.timedelta(days=LONG_AHEAD)).isoformat())
     _extras(ctx, rng, now)
     _kindness(ctx, now)
     for st in ctx["studios"].values():
@@ -554,25 +585,70 @@ def dedupe_once():
     return removed
 
 
+def _ahead(slug):
+    return LONG_AHEAD if slug == LONG else AHEAD
+
+
+def _through(key, fallback):
+    """The last day the demo schedule already has (a setting), or fallback."""
+    v = C.get_setting(key)
+    try:
+        return dt.date.fromisoformat(v) if v else fallback
+    except ValueError:
+        return fallback
+
+
+def _fill_soon(limit=25):
+    """People for the demo's next two days: classes made by top_up() start out empty, and rooms full of nobody look broken."""
+    now = C.now()
+    soon = [c for c in app_tables.classes.search(is_demo=True, status="scheduled", start=q.between(now, now + dt.timedelta(days=2)))
+            if not c["booked"] and c["kind"] != "workshop" and c["room"] is not None]
+    rng = random.Random(_today().toordinal())
+    members, rows = {}, []
+    for c in sorted(soon, key=lambda x: C.aware(x["start"]))[:limit]:
+        s, room = c["studio"], c["room"]
+        if s.get_id() not in members:
+            members[s.get_id()] = _one_each([{"user": p["user"], "pass": p, "since": C.aware(p["starts"]), "freq": 3}
+                                             for p in app_tables.passes.search(studio=s, kind="unlimited", is_demo=True)])
+        blocked = room["blocked"] or []
+        spots = [x for x in ("%s%d" % (chr(65 + r), k + 1) for r in range(int(room["rows"])) for k in range(int(room["cols"]))) if x not in blocked]
+        rng.shuffle(spots)
+        start = C.aware(c["start"])
+        people = _pick(rng, members[s.get_id()], int(round((c["capacity"] or 0) * POP.get(c["title"], 0.45) * rng.uniform(0.6, 1.0))))
+        for m in people:
+            rows.append(dict(klass=c, user=m["user"], studio=s, pass_used=m["pass"], start=start,
+                             spot=spots.pop() if spots and rng.random() < 0.8 else None, status="booked", wl_at=None, first_visit=False,
+                             grace=False, forgiven=False, walkin_name=None, mood=None, note="", reviewed=False,
+                             created=now - dt.timedelta(hours=rng.uniform(1, 40)), updated=now, is_demo=True))
+        c["booked"] = len(people)
+    _bulk(app_tables.bookings, rows)
+    return len(rows)
+
+
 def top_up():
     """Keep the demo schedule ~12 days ahead (called from Discover; one settings read when there's nothing to do)."""
     if state() != "loaded":
         return 0
     dedupe_once()
     today = _today()
-    through = C.get_setting("demo_through")
-    try:
-        through = dt.date.fromisoformat(through) if through else today
-    except ValueError:
-        through = today
-    if through >= today + dt.timedelta(days=AHEAD - 3):
+    if C.get_setting("demo_filled") != today.isoformat():
+        C.set_setting("demo_filled", today.isoformat())  # first, so two visitors don't both do it
+        _fill_soon()
+    short = _through("demo_through", today)
+    long = _through("demo_through_long", short)
+    due = {s["slug"] for s in STUDIOS if (long if s["slug"] == LONG else short) < today + dt.timedelta(days=_ahead(s["slug"]) - 3)}
+    if not due:
         return 0
-    C.set_setting("demo_through", (today + dt.timedelta(days=AHEAD)).isoformat())
+    if due - {LONG}:
+        C.set_setting("demo_through", (today + dt.timedelta(days=AHEAD)).isoformat())
+    if LONG in due:
+        C.set_setting("demo_through_long", (today + dt.timedelta(days=LONG_AHEAD)).isoformat())
     rng = random.Random(today.toordinal())
     made = 0
     now = C.now()
     for spec in STUDIOS:
-        s = app_tables.studios.get(slug=spec["slug"])
+        through = long if spec["slug"] == LONG else short
+        s = app_tables.studios.get(slug=spec["slug"]) if spec["slug"] in due else None
         if s is None or not s["is_demo"] or not spec["week"]:
             continue
         rooms_by_name = {r["name"]: r for r in app_tables.rooms.search(studio=s)}
@@ -589,7 +665,7 @@ def top_up():
                 members.append({"user": p["user"], "pass": p, "kind": "unlimited", "since": C.aware(p["starts"]), "seen": True,
                                 "freq": 3, "credits": None})
         st = {"spec": spec, "row": s, "rooms": rooms, "staff": staff}
-        made += len(_make_classes(st, max(through + dt.timedelta(days=1), today), today + dt.timedelta(days=AHEAD), rng, members))
+        made += len(_make_classes(st, max(through + dt.timedelta(days=1), today), today + dt.timedelta(days=_ahead(spec["slug"])), rng, members))
     return made
 
 

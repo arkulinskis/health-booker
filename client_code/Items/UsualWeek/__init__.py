@@ -19,7 +19,7 @@ class UsualWeek(UsualWeekTemplate):
         words = {"open": ("Mat %s" % w["spot"]) if w.get("spot") else "Any mat, %d free" % n,
                  "full": "Full: joins the waitlist (%d waiting)" % (w.get("waiting") or 0),
                  "mine": "Booked already" + (", mat %s" % w["spot"] if w.get("spot") else ""), "waiting": "On the waitlist already",
-                 "none": "No class this week", "cancelled": "Cancelled by the studio", "nopass": "No pass left for this week"}
+                 "none": "No class this week", "later": "Not on the schedule yet", "cancelled": "Cancelled by the studio", "nopass": "No pass left for this week"}
         hb.text(self.dom_nodes["state"], words.get(st, ""))
         self.row.classes["off"] = not can
 

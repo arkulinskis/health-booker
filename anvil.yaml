@@ -1300,7 +1300,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=bff50ef3a7">
     <script src="_/theme/app-kit.js?v=885d91650c"></script>
     <script src="_/theme/hb-draw.js?v=39ae500932"></script>
-    <script defer src="_/theme/hb-nd.js?v=c16c7a6f24"></script>
+    <script defer src="_/theme/hb-nd.js?v=44d2cac38b"></script>
 package_name: ArviBook
 runtime_options:
   client_version: '3'

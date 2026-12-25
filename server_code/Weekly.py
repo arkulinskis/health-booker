@@ -97,7 +97,7 @@ def usual_preview(class_id, spot=None):
         when = C.aware(k["start"]) if k is not None else C.aware(c["start"]) + dt.timedelta(weeks=i)
         d = {"start": C.iso(when), "id": k.get_id() if k is not None else "", "state": "", "spot": "", "left": 0, "pass": "", "waiting": 0}
         if k is None:
-            d["state"] = "none"
+            d["state"] = "none" if any(C.aware(r["start"]) > when for r in rows) else "later"
         elif k["status"] != "scheduled":
             d["state"] = "cancelled"
         elif when < C.now():

@@ -9,7 +9,7 @@
   }
   const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
   const seen = (e) => e && e.getClientRects().length > 0;
-  const btn = (re, root) => $$((root || '') + ' button').find((b) => re.test(b.textContent.trim()) && seen(b));
+  const btn = (re, inDialog) => $$('button').find((b) => re.test(b.innerText.trim()) && seen(b) && (!inDialog || b.closest('.hb-dialog, .modal, .anvil-modal')));
   const modal = (re) => $$('.modal, .anvil-modal').find((m) => seen(m) && re.test(m.innerText));
   function type(i, v) { i.focus(); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }
   async function open(h) { window.UI_READY = false; location.hash = h; await until(() => window.UI_READY && location.hash === h, h); await sleep(900); }
@@ -28,14 +28,14 @@
     mat.click(); await sleep(400);
     btn(/^Book mat/).click();
     let m = await until(() => modal(/waiver|sign/i), 'waiver');
-    const name = $$('.modal input[type=text], .anvil-modal input[type=text]').find(seen); type(name, 'Sam Rivera');
+    const name = $$('.modal input[type=text], .anvil-modal input[type=text]').filter(seen).pop(); type(name, 'Sam Rivera');
     $$('.modal input[type=checkbox], .anvil-modal input[type=checkbox]').forEach((c) => { if (seen(c) && !c.checked) c.click(); });
-    btn(/sign/i, '.modal').click();
-    await until(() => modal(/pass/i) && btn(/^(Get|Choose|Use|Continue)/, '.modal'), 'shop');
-    await sleep(500); btn(/^(Get|Choose|Use|Continue)/, '.modal').click();
+    btn(/sign/i, true).click();
+    await until(() => modal(/pass/i) && btn(/^(Get|Choose|Use|Continue)/, true), 'shop');
+    await sleep(500); btn(/^(Get|Choose|Use|Continue)/, true).click();
     m = await until(() => modal(/You're booked/), 'booked');
     window.SEED.booked = links[2];
-    btn(/^Close$/, '.modal').click(); await sleep(700);
+    btn(/^Close$/, true).click(); await sleep(700);
     return window.SEED;
   } catch (e) {
     return { error: String(e && e.message || e) };

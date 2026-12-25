@@ -16,7 +16,7 @@
   function spot(d, r, c) { return [(c - (d.cols - 1) / 2) * PX + 0.22, -d.rows * PZ / 2 + 0.98 + r * PZ + 0.24]; }
   function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return (h * 2654435761) >>> 0; }
   function pick(list, h, salt) { return list[((h ^ (salt * 2654435)) * 48271 >>> (salt * 3)) % list.length]; }
-  function dark(el) { var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#fff'; c.fillStyle = getComputedStyle(el).getPropertyValue('--c-bg').trim() || '#fff'; c.fillRect(0, 0, 1, 1); var p = c.getImageData(0, 0, 1, 1).data; return p[0] + p[1] + p[2] < 300; }
+  function dark(el) { var c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#fff'; c.fillStyle = getComputedStyle(el.isConnected ? el : document.documentElement).getPropertyValue('--c-bg').trim() || '#fff'; c.fillRect(0, 0, 1, 1); var p = c.getImageData(0, 0, 1, 1).data; return p[0] + p[1] + p[2] < 300; }
   function all(d) {
     var out = [];
     for (var r = 0; r < d.rows; r++) for (var c = 0; c < d.cols; c++) {

@@ -154,3 +154,14 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
   package or module (server `Items.py` + client `Items/` = "Cannot resolve imported module"). The template's example
   server module is `ExampleItems.py` for that reason.
 - **Optional schema (2026-11-20):** `studios.refill_free` and table `kindness` are read through `Model.flag` / `Model.kindness_table()` / `kindness_rows()` so the live app keeps working before the Schema Mismatch is accepted. Keep new columns behind those guards.
+
+## New Dawn (branch `new-dawn`, 2026-12)
+
+- **3D room:** `theme/assets/hb-nd.js` (`HBN.room`, `HBN.sketch`) on the kit's `ND.stage`; wrapped by `Components/Room3D`. Every 3D click has a
+  normal button too (the flat plan, `#class/<id>/mat/B3`). Without WebGL it draws an SVG still.
+- **Weekly.py** = usual + calendar link; tokens live in `app_settings` (`cal:<uid>`, `caltoken:<token>`). **PublicPages.py** = server-made pages.
+  **Grow.py** = the paid pack: always check `has_pack(studio, me)`; the owner's purchase covers the front desk.
+- The price is $149 (`lifetime_config.PRICE`). The monthly studio plan lives on branch `payments`: not merged here.
+- `bookings.wl_hours` is optional schema: read it through `Model.wl_hours` / `set_wl_hours`.
+- Demo loading takes a claim (`DemoData._claim_load`) so parallel first visits don't load it twice.
+- `tools/ui/seed.js` signs up and books a mat for screenshots of member pages.

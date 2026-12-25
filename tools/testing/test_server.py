@@ -535,10 +535,18 @@ assert T.passes.get_by_id(pk["id"])["credits_left"] == pk["credits_total"] - len
 assert call("usual_preview", yin.get_id(), free_)["weeks"][0]["state"] == "mine"
 other_ = next(iter(T.classes.search(studio=T.studios.get(slug="fleuve-yoga"))))
 assert not call("usual_book", [ids_[0], other_.get_id()])["ok"], "one class at one studio"
+assert len(ids_) >= 4, "the demo studio publishes a month, so the usual has weeks to show"
+# demo classes that top_up() made start out empty: people arrive once they're near
+soon_ = sorted([c for c in T.classes.search(is_demo=True, kind="class") if c["start"] > now + dt.timedelta(hours=1)], key=lambda c: c["start"])[0]
+for b in list(T.bookings.search(klass=soon_)):
+    b.delete()
+soon_["booked"] = 0
+assert M["DemoData"]._fill_soon() > 0 and soon_["booked"] == len(T.bookings.search(klass=soon_)) > 0
 # the waitlist cut-off: once it has passed, the mat goes to nobody / the next person
 ful = [c for c in T.classes.search(studio=sage_) if c["start"] > now and c["waiting"] and c["booked"] >= c["capacity"]][0]
 for b in T.bookings.search(klass=ful, status="waitlist"):
     b["status"] = "cancelled"
+ok(call("buy_product", pack_.get_id()))  # the month of Yin used the first pack
 bk = ok(call("book_class", ful.get_id(), None, None, 4))["booking"]
 assert bk["status"] == "waitlist" and bk["wl_hours"] == 4
 assert not call("waitlist_cutoff", bk["id"], 7)["ok"]
