@@ -62,7 +62,7 @@ def _verdict(n, fill, change, waiting, margin):
     if fill >= .85 and waiting >= 1:
         return "grow", "Full with people waiting. A second class near this time, or a bigger room, would fill."
     if fill >= .7:
-        return "keep", "Nearly full most weeks. Leave the time and the teacher alone."
+        return "keep", "Well filled most weeks. Leave the time and the teacher alone."
     if change <= -.25 and fill < .7:
         return "losing", "Fewer people come than a month ago. Ask the ones who stopped before changing the time."
     if fill < .4 and margin < 0:

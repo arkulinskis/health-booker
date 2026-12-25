@@ -29,5 +29,5 @@ class CheckRow(CheckRowTemplate):
         hb.text(d["money"], "$%d in, $%d teacher" % (r["income"], r["pay"]))
         hb.text(d["label"], r["label"])
         d["label"].className = "ui-badge " + TONE.get(r["verdict"], "")
-        hb.text(d["advice"], r["advice"] + (" %s come almost every week." % hb.plural(r["regulars"], "person", "people").replace("person come", "person comes")
+        hb.text(d["advice"], r["advice"] + (" %s almost every week." % hb.plural(r["regulars"], "person comes", "people come")
                                             if r["regulars"] and r["verdict"] in ("cost", "quiet", "losing") else ""))
