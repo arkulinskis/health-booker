@@ -1442,4 +1442,5 @@ anvil-dropzone { display: contents; }
 .ds-next b { color: var(--c-ink); }
 :is(.ds-studios, .anvil-role-ds-studios > div) { gap: 28px 32px; }
 @media (prefers-reduced-motion: reduce) { .ds-studio:hover .ds-room { transform: none; } }
-:is(.hb-chips, .anvil-role-hb-chips) :is(button, .anvil-role-btn > button) { white-space: nowrap; }
+.anvil-role-hb-chips.anvil-role-scroll > div > * { flex: none; }
+.anvil-role-hb-chip > button, .anvil-role-hb-chip > button * { white-space: nowrap !important; }  /* Anvil sets its own on the text */
