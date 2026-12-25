@@ -1,0 +1,14 @@
+<div class="ui hb-dialog-wrap"><div class="hb-dialog" anvil:name="box">
+  <h2 class="dlg-h" anvil:dom-node="title"></h2>
+  <p class="muted" anvil:dom-node="lead"></p>
+  <div anvil:name="some">
+    <anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="ArviBook.Items.FillPerson" prop:role='["us-weeks"]'></anvil-component>
+    <label class="ui-field"><span>Your note <em>(optional)</em></span><anvil-component type="TextArea" name="note_box" prop:height="80" prop:placeholder="There's space on the mats and we thought of you."></anvil-component></label>
+    <p class="small muted">It lands in their ArviBook inbox. Each person hears from you at most once a week this way, and can turn invitations off.</p>
+  </div>
+  <div class="ui-empty" anvil:name="none"><i class="ic ic-users"></i><h3>Nobody to invite right now</h3><p>We look for people who came to this class, style or time in the last 90 days, have a pass that covers it, aren't booked that day and weren't invited this week.</p></div>
+  <div class="ui-row end us-acts">
+    <anvil-component type="Button" name="close_button" prop:text="Close" prop:role='["btn","btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="send_button" prop:role='["btn","btn-primary","ic-share"]'></anvil-component>
+  </div>
+</div></div>

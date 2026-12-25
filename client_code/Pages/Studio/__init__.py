@@ -66,6 +66,8 @@ class Studio(StudioTemplate):
         state.set_control_attr(self.follow_button, "aria-pressed", "true" if f else "false")
         self.manage_link.visible = bool(d.get("can_manage"))
         state.set_attr(self.manage_link, "href", router.href("manage", self.slug))
+        state.set_attr(self.plain_link, "href", "/schedule/" + self.slug)
+        self.plain_link.visible = s.get("status") == "live"
         counts = {"reviews": s.get("rating_n") or 0, "teachers": len(d["teachers"])}
         for name in TABS:
             btn = getattr(self, "tab_" + name)

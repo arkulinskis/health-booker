@@ -267,22 +267,24 @@ def _dialog(form, large=False):
     return alert(form, buttons=[], large=large, role="app-dialog", dismissible=True)
 
 
-def book(c, pass_id=None, spot=None):
+def book(c, pass_id=None, spot=None, wl_hours=0):
     """Book a class (or join its waitlist). The server says what's missing: a waiver (sign it here, once per studio)
     or a pass (choose one: paid at the studio). Returns the booking dict, or None."""
     if not state.me():
         router.need_account("#class/" + c["id"], "Create your free account to book. One account works at every studio.")
         return None
-    r = anvil.server.call("book_class", c["id"], pass_id, spot)
+    r = anvil.server.call("book_class", c["id"], pass_id, spot, wl_hours)
     if r.get("ok"):
+        if r.get("note"):
+            state.toast(r["note"], "error")
         booked(r["booking"])
         refresh_unread(True)
         return r["booking"]
     if r.get("need") == "waiver":
-        return book(c, pass_id, spot) if waiver(c["studio"], r.get("waiver_text") or "") else None
+        return book(c, pass_id, spot, wl_hours) if waiver(c["studio"], r.get("waiver_text") or "") else None
     if r.get("need") == "pass":
         p = shop(c["studio"], r.get("products") or [], c)
-        return book(c, p["id"], spot) if p else None
+        return book(c, p["id"], spot, wl_hours) if p else None
     state.toast(r.get("error") or "That didn't work.", "error")
     return None
 
@@ -300,7 +302,25 @@ def shop(studio, products, klass=None):
 
 def booked(b):
     from .Dialogs.Booked import Booked
-    _dialog(Booked(booking=b))
+    if _dialog(Booked(booking=b)) == "usual":
+        usual(b["class"], b.get("spot"))
+
+
+def usual(c, spot=None):
+    """Book my usual: the same weekly class (and mat) for the next weeks, each shown before booking. True when booked."""
+    if not state.me():
+        router.need_account("#class/" + c["id"], "Create your free account to book. One account works at every studio.")
+        return False
+    r = state.call("usual_preview", c["id"], spot)
+    if not r:
+        return False
+    from .Dialogs.Usual import Usual
+    return bool(_dialog(Usual(data=r, class_id=c["id"])))
+
+
+# "Only move me in until..." for a waitlist (Model.WL_CHOICES)
+WL_ITEMS = [("Any time before class", 0), ("Until 1 hour before", 1), ("Until 2 hours before", 2), ("Until 4 hours before", 4),
+            ("Until 12 hours before", 12)]
 
 
 def cancel(b):

@@ -3,12 +3,12 @@ from anvil import *
 from ._anvil_designer import ManageTemplate
 from ... import hb, router, state
 
-TABS = ["today", "schedule", "clients", "pricing", "team", "insights", "reviews", "settings"]
+TABS = ["today", "schedule", "clients", "pricing", "team", "insights", "grow", "reviews", "settings"]
 
 
 class Manage(ManageTemplate):
     """#manage[/<slug>/<tab>]: the studio back office for owners, front desk and admins. The tab bodies are Forms in
-    client_code/Tabs (Today, Schedule, Clients, Pricing, Team, Insights, Reviews, Settings), each loading its own data
+    client_code/Tabs (Today, Schedule, Clients, Pricing, Team, Insights, Grow, Reviews, Settings), each loading its own data
     from Manage.py. The last studio opened is remembered in this browser (key "mg-slug")."""
 
     def __init__(self, args=(), **properties):
@@ -65,6 +65,8 @@ class Manage(ManageTemplate):
             from ...Tabs.Team import Team as T
         elif self.tab == "insights":
             from ...Tabs.Insights import Insights as T
+        elif self.tab == "grow":
+            from ...Tabs.Grow import Grow as T
         elif self.tab == "reviews":
             from ...Tabs.Reviews import Reviews as T
         else:

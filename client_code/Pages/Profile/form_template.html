@@ -29,9 +29,11 @@
           <anvil-component type="Button" name="reset_button" prop:text="Email me a reset link" prop:role='["btn","ic-mail"]'></anvil-component>
         </div>
       </div>
+      <div class="pf-invites"><anvil-component type="CheckBox" name="invites_box" prop:text="Studios I've been to may invite me to classes with space (at most once a week each, in my inbox)"></anvil-component></div>
       <div class="ui-card pf-more">
         <div class="pf-links">
           <a href="#admin" anvil:name="admin_link"><i class="ic ic-shield"></i>Admin</a>
+          <button type="button" anvil:name="pack_link" anvil:on-dom:click="self.pack_click"><i class="ic ic-ticket"></i>Studio pack (lifetime access)</button>
           <button type="button" anvil:on-dom:click="self.feedback_click"><i class="ic ic-chat"></i>Submit feedback</button>
           <button type="button" data-lk-open="overview"><i class="ic ic-lock"></i>Privacy &amp; Terms, and your data</button>
           <button type="button" anvil:on-dom:click="self.sign_out_click"><i class="ic ic-logout"></i>Sign out</button>

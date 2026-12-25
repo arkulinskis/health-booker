@@ -31,6 +31,7 @@ class Booked(BookedTemplate):
         hb.text(d["pass_name"], b.get("pass_name"))
         self.cancel_line.visible = not wait and bool(b.get("cancel_by"))
         hb.text(d["cancel_by"], "Free to cancel until " + hb.when(b.get("cancel_by")))
+        self.usual_button.visible = c.get("kind") != "workshop"
         self._n = 0
         self._timer = None
 
@@ -52,6 +53,10 @@ class Booked(BookedTemplate):
     @handle("ics_button", "click")
     def ics_button_click(self, **event_args):
         hb.ics(self.c)
+
+    @handle("usual_button", "click")
+    def usual_button_click(self, **event_args):
+        self.raise_event("x-close-alert", value="usual")
 
     @handle("invite_button", "click")
     def invite_button_click(self, **event_args):

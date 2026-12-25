@@ -1,14 +1,26 @@
 <anvil-form layout="ArviBook.Layouts.Shell">
   <anvil-block slot="content">
     <div class="ui-wrap">
-      <div class="ui-page-head"><div><h1>My practice</h1><p anvil:dom-node="hello" class="muted"></p></div>
-      <a href="#discover" class="ui-btn primary"><i class="ic ic-search"></i>Find a class</a></div>
-      <div class="hb-kpis pr-kpis">
-        <div class="hb-kpi"><b anvil:dom-node="k_month"></b><span>classes this month</span></div>
-        <div class="hb-kpi"><b anvil:dom-node="k_streak"></b><span anvil:dom-node="k_streak_word"></span><small>Any week with a class counts.</small></div>
-        <div class="hb-kpi"><b anvil:dom-node="k_hours"></b><span>hours on the mat</span></div>
-        <div class="hb-kpi"><b anvil:dom-node="k_mood"></b><span>how you usually leave</span><small anvil:dom-node="k_mood_note"></small></div>
+      <div class="pr-top" anvil:name="top">
+        <div class="pr-hello">
+          <h1>My practice</h1>
+          <p anvil:dom-node="hello" class="muted"></p>
+          <div class="pr-next" anvil:name="next_part">
+            <p class="pr-next-when" anvil:dom-node="next_when"></p>
+            <h2><a href="#practice" anvil:dom-node="next_title"></a></h2>
+            <p class="muted" anvil:dom-node="next_where"></p>
+          </div>
+          <div class="ui-row pr-acts">
+            <a href="#discover" class="ui-btn primary"><i class="ic ic-search"></i>Find a class</a>
+            <anvil-component type="Button" name="calendar_button" prop:text="Classes in my calendar" prop:role='["btn","ic-calendar"]'></anvil-component>
+          </div>
+        </div>
+        <div class="pr-scene" anvil:name="scene"><anvil-component type="ArviBook.Components.Room3D" name="room3d"></anvil-component></div>
       </div>
+      <section class="pr-usual" anvil:name="usual_part"><h2>Your usual</h2>
+        <anvil-component type="RepeatingPanel" name="usual_panel" prop:item_template="ArviBook.Items.UsualRow" prop:role='["nd-list"]'></anvil-component>
+      </section>
+      <p class="pr-line"><span><b anvil:dom-node="k_month"></b> classes this month</span><span><b anvil:dom-node="k_streak"></b> <span anvil:dom-node="k_streak_word"></span></span><span><b anvil:dom-node="k_hours"></b> hours on the mat</span><span anvil:name="mood_bit">You usually leave feeling <b anvil:dom-node="k_mood"></b></span></p>
       <nav aria-label="My practice" class="ui-tabs pr-tabs">
         <a href="#practice/upcoming" anvil:name="tab_upcoming"><i class="ic ic-calendar"></i>Upcoming <span anvil:dom-node="n_upcoming" class="count"></span></a>
         <a href="#practice/journal" anvil:name="tab_journal"><i class="ic ic-leaf"></i>Journal</a>

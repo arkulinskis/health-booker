@@ -1,0 +1,23 @@
+<div class="mg-tab gr">
+  <div class="gr-pack" anvil:name="pack_part"><div><h2>Studio pack</h2><p anvil:dom-node="pack_text"></p></div>
+    <anvil-component type="Button" name="pack_button" prop:role='["btn","btn-primary"]'></anvil-component></div>
+  <section class="gr-sec"><h2>Fill a quiet class</h2>
+    <p class="muted" anvil:dom-node="quiet_lead"></p>
+    <anvil-component type="RepeatingPanel" name="quiet_panel" prop:item_template="ArviBook.Items.QuietClass" prop:role='["nd-list"]'></anvil-component>
+    <p class="small muted" anvil:dom-node="results"></p>
+  </section>
+  <section class="gr-sec"><h2>Schedule check-up</h2>
+    <p class="muted" anvil:dom-node="check_lead"></p>
+    <anvil-component type="RepeatingPanel" name="check_panel" prop:item_template="ArviBook.Items.CheckRow" prop:role='["nd-list"]'></anvil-component>
+    <p class="small muted" anvil:name="how">Money is an estimate: a pass's price shared over its credits (or over the visits made with it, for memberships), minus the teacher's pay rule from Team. Rent and taxes are not in it.</p>
+  </section>
+  <section class="gr-sec"><h2>Your schedule on your own website</h2>
+    <div anvil:name="embed_part">
+      <p class="muted">Paste this one line where the schedule should appear. It becomes plain text in your site's own font, always up to date, with a Book link per class. Search engines can read it, unlike a booking window in a frame.</p>
+      <code class="gr-code" anvil:dom-node="code"></code>
+      <anvil-component type="Button" name="copy_button" prop:text="Copy the line" prop:role='["btn","ic-copy"]'></anvil-component>
+    </div>
+    <p class="muted" anvil:name="embed_locked">One line of code puts your live schedule inside your own site, in your site's own font. Part of the Studio pack.</p>
+    <p class="gr-page">Free for every studio: <a href="/schedule" target="_blank" rel="noopener" anvil:name="page_link">your plain schedule page</a>, ready to print for the door or to link from Instagram.</p>
+  </section>
+</div>

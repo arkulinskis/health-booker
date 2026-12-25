@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import ProfileTemplate
-from ... import auth, router, state
+from ... import auth, lifetime, router, state
 
 
 class Profile(ProfileTemplate):
@@ -11,6 +11,16 @@ class Profile(ProfileTemplate):
         super().__init__(**properties)
         self._show_me()
         self._show_theme()
+        self.invites_box.checked = state.call("invites_allowed") is not False
+        self.pack_link.visible = bool(state.me().get("manages")) and lifetime.gate_on()
+
+    def pack_click(self, event):
+        lifetime.offer()
+
+    @handle("invites_box", "change")
+    def invites_box_change(self, **event_args):
+        on = state.call("invites_allowed", bool(self.invites_box.checked))
+        state.toast("Studios may invite you." if on else "No more class invitations.", "ok")
 
     def _show_me(self):
         me = state.me()

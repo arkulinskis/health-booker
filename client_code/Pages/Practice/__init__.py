@@ -4,7 +4,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import PracticeTemplate
-from ... import hb, state
+from ... import hb, router, state
 
 TABS = ["upcoming", "journal", "wallet", "following"]
 
@@ -31,13 +31,14 @@ class Practice(PracticeTemplate):
         me = state.me() or {}
         hist = [{"start": b["class"]["start"], "minutes": b["class"].get("minutes") or 0, "mood": b.get("mood")} for b in d["history"]]
         s = json.loads(window.HBD.stats(json.dumps(hist)))
-        hb.text(dn["hello"], "Namaste, %s. Your classes, your journal and your passes at every studio." % hb.first_name(me.get("name")))
+        hb.text(dn["hello"], "Hello %s. Your classes, your journal and your passes at every studio." % hb.first_name(me.get("name")))
+        self._draw_next()
         hb.text(dn["k_month"], s["month"])
         hb.text(dn["k_streak"], s["streak"])
         hb.text(dn["k_streak_word"], ("week" if s["streak"] == 1 else "weeks") + " in a row")
         hb.text(dn["k_hours"], hb.one_dp(s["hours"]))
-        hb.text(dn["k_mood"], hb.MOODS[int(round(s["mood"])) - 1] if s["mood"] else "–")
-        hb.text(dn["k_mood_note"], "Average of your reflections" if s["mood"] else "Add a reflection after class")
+        self.mood_bit.visible = bool(s["mood"])
+        hb.text(dn["k_mood"], hb.MOODS[int(round(s["mood"])) - 1].lower() if s["mood"] else "")
         live = [p for p in d["passes"] if p.get("state") in ("active", "paused")]
         hb.text(dn["n_upcoming"], len(d["upcoming"]) or "")
         dn["n_upcoming"].hidden = not d["upcoming"]
@@ -47,6 +48,40 @@ class Practice(PracticeTemplate):
             getattr(self, "tab_" + name).classes["on"] = name == self.tab
             getattr(self, name + "_part").visible = name == self.tab
         getattr(self, "_draw_" + self.tab)()
+
+    def _draw_next(self):
+        """The next class: when and where, and its real room with your mat in it."""
+        d, dn = self.d, self.dom_nodes
+        nxt = [b for b in d["upcoming"] if b["status"] == "booked"][:1]
+        room = d.get("next_room")
+        self.next_part.visible = bool(nxt)
+        self.scene.visible = bool(nxt and room)
+        self.top.classes["has-scene"] = bool(nxt and room)
+        us = d.get("usuals") or []
+        self.usual_part.visible = bool(us)
+        self.usual_panel.items = [{"u": u, "host": self} for u in us]
+        if not nxt:
+            return
+        c = nxt[0]["class"]
+        s = c.get("studio") or {}
+        hb.text(dn["next_when"], hb.when(c["start"]))
+        hb.text(dn["next_title"], c["title"])
+        dn["next_title"].setAttribute("href", router.href("class", c["id"]))
+        spot = nxt[0].get("spot") or ""
+        hb.text(dn["next_where"], "%s%s · %s" % (s.get("name") or "", ", " + s["address"] if s.get("address") else "", "Mat " + spot if spot else "Any free mat"))
+        if room:
+            self.room3d.draw(room, room["taken"], c.get("booked"), s.get("accent"), spot)
+
+    def usual(self, c, spot):
+        if hb.usual(c, spot):
+            self.load()
+
+    @handle("calendar_button", "click")
+    def calendar_button_click(self, **event_args):
+        r = state.call("calendar_link")
+        if r:
+            from ...Dialogs.CalendarLink import CalendarLink
+            hb.ask(CalendarLink(cal=r))
 
     def _draw_upcoming(self):
         rows = [{"c": b["class"], "b": b, "mine": b["status"], "mode": "upcoming", "host": self} for b in self.d["upcoming"]]

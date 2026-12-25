@@ -1,0 +1,16 @@
+<div class="ui hb-dialog-wrap"><div class="hb-dialog">
+  <h2 class="dlg-h">Classes in your calendar</h2>
+  <p class="muted">One link, added once. New bookings appear, and classes you or the studio cancel disappear.</p>
+  <div anvil:name="off_part">
+    <anvil-component type="Button" name="on_button" prop:text="Make my calendar link" prop:role='["btn","btn-primary","btn-block","ic-calendar"]'></anvil-component>
+  </div>
+  <div class="cl-stack" anvil:name="on_part">
+    <a class="ui-btn primary block" href="#practice" anvil:name="open_link"><i class="ic ic-calendar"></i>Add to my calendar app</a>
+    <a class="ui-btn block" href="#practice" target="_blank" rel="noopener" anvil:name="google_link"><i class="ic ic-external"></i>Add to Google Calendar</a>
+    <anvil-component type="Button" name="copy_button" prop:text="Copy the link" prop:role='["btn","btn-block","ic-copy"]'></anvil-component>
+    <label class="ui-field"><span>Remind me</span><anvil-component type="DropDown" name="remind_box"></anvil-component></label>
+    <p class="small muted">Your calendar app checks the link on its own schedule: Apple and Outlook usually within hours, Google up to a day. Google also uses the reminder set in its own settings. A class booked for tonight may not show in time, so use Calendar next to the booking for those.</p>
+    <p class="small muted">Anyone with this link can see your bookings. Shared it by mistake? <button type="button" class="us-link" anvil:on-dom:click="self.new_click">Make a new one</button> or <button type="button" class="us-link" anvil:on-dom:click="self.off_click">switch it off</button>.</p>
+  </div>
+  <div class="ui-row end us-acts"><anvil-component type="Button" name="close_button" prop:text="Close" prop:role='["btn","btn-ghost"]'></anvil-component></div>
+</div></div>

@@ -9,17 +9,25 @@
             <div class="cl-top">
               <h1 anvil:dom-node="title"></h1>
               <div anvil:dom-node="when" class="cl-when"></div>
+              <div anvil:dom-node="tags" class="hb-tags"></div>
             </div>
-            <div anvil:dom-node="tags" class="hb-tags"></div>
-            <div class="cl-facts">
-              <div class="cl-fact"><small>Level</small><b anvil:dom-node="level"></b></div>
-              <div class="cl-fact"><small>Intensity</small><span anvil:dom-node="leaves"></span> <b anvil:dom-node="intensity"></b></div>
-              <div class="cl-fact"><small>Where</small><b anvil:dom-node="room"></b><div anvil:dom-node="hood" class="small muted"></div></div>
-              <div class="cl-fact"><small>Mats</small><b anvil:dom-node="mats"></b><div anvil:dom-node="waiting" class="small muted"></div></div>
+            <div class="cl-room" anvil:name="room_part">
+              <anvil-component type="ArviBook.Components.Room3D" name="room3d"></anvil-component>
+              <div class="cl-room-bar">
+                <p class="cl-room-say" anvil:dom-node="room_say"></p>
+                <anvil-component type="Button" name="room_button" prop:text="Book" prop:role='["btn","btn-primary","ic-check"]'></anvil-component>
+              </div>
+              <details class="cl-plan" anvil:name="plan"><summary>Show the mats as buttons</summary><anvil-component type="ArviBook.Components.MatGrid" name="mats"></anvil-component></details>
             </div>
             <p anvil:dom-node="about" class="cl-about"></p>
+            <dl class="cl-facts">
+              <div><dt>Level</dt><dd anvil:dom-node="level"></dd></div>
+              <div><dt>Intensity</dt><dd><span anvil:dom-node="leaves"></span> <span anvil:dom-node="intensity"></span></dd></div>
+              <div><dt>Where</dt><dd><span anvil:dom-node="room"></span><div anvil:dom-node="hood" class="small muted"></div></dd></div>
+              <div><dt>Booked</dt><dd><span anvil:dom-node="mats_n"></span><div anvil:dom-node="waiting" class="small muted"></div></dd></div>
+            </dl>
             <p class="small muted" anvil:name="address"><i class="ic ic-pin"></i> <span anvil:dom-node="address_text"></span></p>
-            <div class="ui-card cl-teacher-card" anvil:name="teacher_card">
+            <div class="cl-teacher-card" anvil:name="teacher_card">
               <div class="cl-teacher"><span anvil:dom-node="t_initials" class="ui-avatar"></span>
                 <div><div class="ui-row between"><h3 anvil:dom-node="t_name"></h3>
                   <anvil-component type="Button" name="tfollow_button" prop:text="Follow" prop:role='["btn","btn-sm","ic-heart"]'></anvil-component></div>
@@ -41,10 +49,13 @@
                 <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn","btn-danger","ic-x"]'></anvil-component>
               </div>
               <anvil-component type="Button" name="invite_button" prop:text="Invite a friend to the mat next to you" prop:role='["btn","btn-block","ic-share"]'></anvil-component>
+              <anvil-component type="Button" name="usual_button" prop:text="Book it for the next weeks too" prop:role='["btn","btn-block","ic-refresh"]'></anvil-component>
             </div>
             <div class="cl-stack" anvil:name="wait_box">
               <div class="cl-status wait"><h3><i class="ic ic-clock"></i><span anvil:dom-node="wait_title"></span></h3>
               <p class="small">We'll move you in automatically if a mat opens up, and message you. If that happens inside the cancel window, you can still cancel for free.</p></div>
+              <label class="ui-field"><span>Only move me in</span><anvil-component type="DropDown" name="cutoff_box"></anvil-component></label>
+              <p class="small muted" anvil:dom-node="cutoff_note"></p>
               <anvil-component type="Button" name="leave_button" prop:text="Leave the waitlist" prop:role='["btn","btn-danger","ic-x"]'></anvil-component>
             </div>
             <div class="cl-stack" anvil:name="late_box">
@@ -59,14 +70,15 @@
                 <anvil-component type="RepeatingPanel" name="near_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips"]'></anvil-component></div>
               </div>
               <div class="ui-row between"><h3 anvil:dom-node="book_title"></h3><span anvil:dom-node="left" class="hb-left"></span></div>
-              <p class="small muted" anvil:name="pick_hint">Tap a mat to pick your spot, or leave it and take any free mat.</p>
+              <p class="small muted" anvil:name="pick_hint">Tap a free mat in the room to pick your spot, or leave it and take any free mat.</p>
               <anvil-component type="RepeatingPanel" name="passes_panel" prop:item_template="ArviBook.Items.PassChoice" prop:role='["cl-pass"]'></anvil-component>
               <div class="ui-note" anvil:name="pass_note"><span anvil:dom-node="pass_note_text"></span></div>
               <p class="small muted" anvil:name="ws_note"><span anvil:dom-node="ws_note_text"></span></p>
+              <label class="ui-field" anvil:name="wl_field"><span>If a mat opens up, move me in</span><anvil-component type="DropDown" name="wl_box"></anvil-component></label>
               <anvil-component type="Button" name="book_button" prop:role='["btn","btn-primary","btn-lg","btn-block","ic-check"]'></anvil-component>
+              <anvil-component type="Button" name="weekly_button" prop:text="Book my usual: this class, every week" prop:role='["btn","btn-block","ic-refresh"]'></anvil-component>
               <p anvil:dom-node="free_note" class="small muted cl-free"></p>
             </div>
-            <anvil-component type="ArviBook.Components.MatGrid" name="mats"></anvil-component>
           </aside>
         </div>
       </div>

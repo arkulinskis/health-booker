@@ -24,8 +24,12 @@ class ClassPage(ClassPageTemplate):
         self.invite = args[2] if len(args) > 2 and args[1] == "with" else None
         if self.solo:
             hb.loose(window.document.documentElement).classList.add("hb-solo")
-        self.spot = None
+        self.spot = str(args[2]).upper()[:4] if len(args) > 2 and args[1] == "mat" else None  # from a room on another page
         self.pass_id = None
+        self.cutoff_box.items = hb.WL_ITEMS
+        self.wl_box.items = hb.WL_ITEMS
+        self.wl_box.selected_value = int(state.store_get("wl-hours", 0) or 0)
+        state.set_control_attr(self.room_button, "aria-label", "Book this mat")
         self.load()
 
     def load(self):
@@ -36,6 +40,8 @@ class ClassPage(ClassPageTemplate):
         if not ok:
             return
         self.d: dict = r
+        if self.spot and (self.spot in (r.get("taken") or []) or not self._in_room(self.spot)):
+            self.spot = None
         passes = r.get("passes") or []
         if passes and self.pass_id not in [p["id"] for p in passes]:
             self.pass_id = passes[0]["id"]
@@ -64,7 +70,7 @@ class ClassPage(ClassPageTemplate):
         hb.text(dn["intensity"], hb.INTENSITY[int(c.get("intensity") or 2)])
         hb.text(dn["room"], (c.get("room") or {}).get("name") or s["name"])
         hb.text(dn["hood"], s.get("neighbourhood"))
-        hb.text(dn["mats"], "%s / %s" % (c.get("booked"), c.get("capacity")))
+        hb.text(dn["mats_n"], "%s of %s mats" % (c.get("booked"), c.get("capacity")))
         hb.text(dn["waiting"], ("%d waiting" % c["waiting"]) if c.get("waiting") else "")
         hb.text(dn["about"], c.get("about"))
         self.address.visible = bool(s.get("address"))
@@ -92,7 +98,7 @@ class ClassPage(ClassPageTemplate):
         me = state.me()
         for box in (self.cancelled_box, self.booked_box, self.wait_box, self.late_box, self.past_box, self.book_box):
             box.visible = False
-        self.mats.visible = False
+        self.room_part.visible = False
         if c.get("status") == "cancelled":
             self.cancelled_box.visible = True
             hb.text(dn["cancelled_text"], "This class was cancelled. " + (c.get("cancel_note") or ""))
@@ -109,19 +115,24 @@ class ClassPage(ClassPageTemplate):
             self.reflect_button.text = "Edit your reflection" if b.get("mood") else "How do you feel?"
             self.booked_actions.visible = not past
             self.invite_button.visible = not past
-            if d.get("room") and not past:
-                self.mats.visible = True
-                self.mats.draw(d["room"], d.get("taken"), b.get("spot"), None, nokey=True)
+            self.usual_button.visible = not past and c.get("kind") != "workshop"
+            self.draw_room(mine=b.get("spot"))
             return
         if b and b["status"] == "waitlist":
             self.wait_box.visible = True
             hb.text(dn["wait_title"], "You're #%s on the waitlist" % b.get("waitlist_pos"))
+            h = int(b.get("wl_hours") or 0)
+            self.cutoff_box.selected_value = h
+            hb.text(dn["cutoff_note"], "" if not h else "Your cut-off has passed, so we won't move you in any more. Choose a later one if you can still come."
+                    if b.get("wl_closed") else "After that we leave you out, and the mat goes to the next person.")
+            self.draw_room()
             return
         if b and b["status"] == "late":
             self.late_box.visible = True
             asked = b.get("kindness") or ""
             self.ask_button.visible = not asked
             hb.text(dn["late_text"], LATE_TEXT.get(asked, LATE_TEXT[""]))
+            self.draw_room()
             return
         if d.get("past"):
             self.past_box.visible = True
@@ -136,9 +147,9 @@ class ClassPage(ClassPageTemplate):
         dn["left"].className = "hb-left" + (" low" if low else "")
         show_mats = not full and bool(d.get("room")) and not ws
         self.pick_hint.visible = show_mats
-        self.mats.visible = show_mats
-        if show_mats:
-            self.mats.draw(d["room"], d.get("taken"), None, self.spot, on_pick=self.pick_spot)
+        self.draw_room(selected=self.spot if show_mats else None, pick=self.pick_spot if show_mats else None)
+        self.wl_field.visible = full
+        self.weekly_button.visible = not ws and not full
         passes = d.get("passes") or []
         self.passes_panel.visible = bool(me and passes and not ws)
         self.passes_panel.items = [{"p": p, "on": p["id"] == self.pass_id, "host": self} for p in passes] if (me and not ws) else []
@@ -153,6 +164,37 @@ class ClassPage(ClassPageTemplate):
             "Book mat " + self.spot if self.spot else "Book")
         self.book_button.role = ["btn", "btn-lg", "btn-block", "ic-clock"] if full else ["btn", "btn-primary", "btn-lg", "btn-block", "ic-check"]
         hb.text(dn["free_note"], "Free cancellation until %s hours before class." % s.get("cancel_hours"))
+
+    def _in_room(self, spot):
+        room = self.d.get("room") or {}
+        row, col = ord(spot[0]) - 64 if spot else 0, int(spot[1:]) if spot[1:].isdigit() else 0
+        return 1 <= row <= (room.get("rows") or 0) and 1 <= col <= (room.get("cols") or 0) and spot not in (room.get("blocked") or [])
+
+    def draw_room(self, mine=None, selected=None, pick=None):
+        """The room in 3D, a line saying what it shows, and the same mats as buttons underneath."""
+        d = self.d
+        c: dict = d["class"]
+        room = d.get("room")
+        self.room_part.visible = bool(room) and not d.get("past")
+        if not self.room_part.visible:
+            return
+        taken = d.get("taken") or []
+        self.room3d.draw(room, taken, c.get("booked"), (c.get("studio") or {}).get("accent"), mine or "", selected or "", pick)
+        self.mats.draw(room, taken, mine, selected, on_pick=pick, nokey=not pick)
+        self.plan.visible = bool(pick)
+        others = max(0, (c.get("booked") or 0) - len(taken))
+        say = "Mat %s is yours. " % mine if mine else ""
+        if selected:
+            say = "Mat %s is free." % selected
+        else:
+            say += hb.plural(len(taken), "mat") + " taken"
+            say += (", and %s will take any free one (the rolled mats by the wall)." % hb.plural(others, "more person", "more people")) if others else "."
+            if pick:
+                say += " Tap a free mat."
+        hb.text(self.dom_nodes["room_say"], say)
+        self.room_button.visible = bool(selected)
+        self.room_button.text = "Book mat %s" % selected if selected else "Book"
+        state.set_control_attr(self.room_button, "aria-label", self.room_button.text)
 
     def draw_with(self, full):
         """Practise together: someone's invite link (#class/<id>/with/<code>) names them and offers the mats next to theirs."""
@@ -199,13 +241,40 @@ class ClassPage(ClassPageTemplate):
     # ---- actions
     @handle("book_button", "click")
     def book_button_click(self, **event_args):
-        self.book_button.enabled = False
+        self.book_button.enabled = self.room_button.enabled = False
+        full = (self.d["class"].get("left") or 0) <= 0
+        hours = int(self.wl_box.selected_value or 0) if full else 0
         try:
-            b = hb.book(self.d["class"], self.pass_id if self.d.get("passes") else None, self.spot)
+            b = hb.book(self.d["class"], self.pass_id if self.d.get("passes") else None, self.spot, hours)
         finally:
-            self.book_button.enabled = True
+            self.book_button.enabled = self.room_button.enabled = True
         if b:
             self.spot = None
+            self.load()
+
+    @handle("room_button", "click")
+    def room_button_click(self, **event_args):
+        self.book_button_click()
+
+    @handle("wl_box", "change")
+    def wl_box_change(self, **event_args):
+        state.store_set("wl-hours", self.wl_box.selected_value)
+
+    @handle("cutoff_box", "change")
+    def cutoff_box_change(self, **event_args):
+        if state.call("waitlist_cutoff", self.d["booking"]["id"], int(self.cutoff_box.selected_value or 0)):
+            state.toast("Saved.", "ok")
+        self.load()
+
+    @handle("weekly_button", "click")
+    def weekly_button_click(self, **event_args):
+        if hb.usual(self.d["class"], self.spot):
+            self.spot = None
+            self.load()
+
+    @handle("usual_button", "click")
+    def usual_button_click(self, **event_args):
+        if hb.usual(self.d["class"], (self.d.get("booking") or {}).get("spot")):
             self.load()
 
     def _booking(self):

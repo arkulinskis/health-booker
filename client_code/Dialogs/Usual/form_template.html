@@ -1,0 +1,12 @@
+<div class="ui hb-dialog-wrap"><div class="hb-dialog" anvil:name="box">
+  <h2 class="dlg-h">Book my usual</h2>
+  <p class="muted" anvil:dom-node="lead"></p>
+  <anvil-component type="RepeatingPanel" name="weeks_panel" prop:item_template="ArviBook.Items.UsualWeek" prop:role='["us-weeks"]'></anvil-component>
+  <p class="small muted" anvil:dom-node="note"></p>
+  <div class="ui-note" anvil:name="pass_note"><span>Some weeks have no pass to cover them.</span>
+    <anvil-component type="Button" name="pass_button" prop:text="Choose a pass" prop:role='["btn","btn-sm","ic-ticket"]'></anvil-component></div>
+  <div class="ui-row end us-acts">
+    <anvil-component type="Button" name="close_button" prop:text="Not now" prop:role='["btn","btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="book_button" prop:text="Book" prop:role='["btn","btn-primary","ic-check"]'></anvil-component>
+  </div>
+</div></div>
