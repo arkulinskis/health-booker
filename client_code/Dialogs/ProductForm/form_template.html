@@ -8,6 +8,7 @@
     <label class="ui-field"><span>Price ($)</span><anvil-component type="TextBox" name="price_box" prop:type="number"></anvil-component></label>
     <label class="ui-field full"><span>One line for students</span><anvil-component type="TextBox" name="about_box"></anvil-component></label>
     <div class="full"><anvil-component type="CheckBox" name="intro_box" prop:text="First visit only (intro offer)"></anvil-component></div>
+    <div class="full" anvil:name="renews_field"><anvil-component type="CheckBox" name="renews_box" prop:text="Renews by card each time it ends, until the student stops it (needs card payments)"></anvil-component></div>
     <div class="full"><anvil-component type="CheckBox" name="active_box" prop:text="On sale"></anvil-component></div>
     <anvil-component type="Label" name="message" prop:role='["msg-error", "full"]' prop:visible="false"></anvil-component>
   </div>

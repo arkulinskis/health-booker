@@ -77,6 +77,8 @@ class Teach(TeachTemplate):
         rules = []
         for s in d["studios"]:
             text = "%s: %s per class" % (s["name"], hb.money0(s["pay_base"]))
+            if s.get("pay_hour"):
+                text += " + %s per hour" % hb.money(s["pay_hour"])
             if s.get("pay_per_head"):
                 text += " + %s for each student after the %s" % (hb.money(s["pay_per_head"]), hb.ordinal(int(s.get("pay_after") or 0)))
             rules.append({"cells": [(text + ". Classes with nobody still pay the base.", "c")], "cls": "tc-rule"})
@@ -88,6 +90,11 @@ class Teach(TeachTemplate):
         foot = {"cells": [("Total", "c"), ("", "c"), ("", "c studio"), (str(p["heads"]), "c n"), (hb.money0(p["total"]), "c n")], "cls": "tc-row tc-foot"}
         self.lines_panel.items = [head] + rows + [foot]
         self.no_pay.visible = not p["lines"]
+        runs = state.call_quiet("my_pay_runs") or []
+        self.runs_part.visible = bool(runs)
+        self.runs_panel.items = [{"title": "%s · %s" % (r["studio"], r["label"]), "amount": hb.money0(r["total"]), "r": r, "action": "Download", "action_role": ["ic-download"],
+                                  "sub": "%s, %s · closed %s" % (hb.plural(r["classes"], "class", "classes"), hb.plural(r["heads"], "student"), hb.ago(r["created"])),
+                                  "on_action": self._run_csv} for r in runs]
         hb.text(self.dom_nodes["no_pay_text"], "No classes taught in %s yet." % label)
 
     def _draw_reviews(self):
@@ -109,12 +116,23 @@ class Teach(TeachTemplate):
             state.toast("Request withdrawn.")
             self.load()
 
+    def _run_csv(self, item):
+        r = item["r"]
+        rows = [["date", "class", "studio", "minutes", "students", "covered for", "pay"]] + [
+            [hb.day_key(x["start"]), x["title"], r["studio"], x["minutes"], x["heads"], x["sub_for"], "%.2f" % x["pay"]] for x in r["lines"]]
+        hb.download("pay-%s.csv" % r["label"].replace(" ", "-"), hb.csv_text(rows), "text/csv")
+
+    def decline(self, sub_id):
+        if state.call("decline_sub", sub_id):
+            state.toast("Thanks for telling them.")
+            self.load()
+
     def cover(self, sub_id):
         if confirm("It moves to you right away and everyone is told.", title="Cover this class?",
                    buttons=[("Cancel", False), ("Yes, I'll teach it", True)], role="app-dialog"):
             if state.call("cover_sub", sub_id):
                 state.toast("Thank you! It's in your classes now.", "ok")
-                self.load()
+            self.load()  # also when a colleague was faster: the request is gone
 
     @handle("prev_button", "click")
     def prev_button_click(self, **event_args):

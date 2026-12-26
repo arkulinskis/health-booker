@@ -23,7 +23,7 @@
           <div class="ui-empty" anvil:name="no_classes"><i class="ic ic-calendar"></i><h2>No classes in the next two weeks</h2></div>
         </div>
         <div anvil:name="subs_part">
-          <p class="muted">Covering is one tap: the class moves to you straight away, the owner and your colleague are told, and so are the students.</p>
+          <p class="muted">Covering is one tap: the class and its pay move to you straight away, and the owner, your colleague and the students see it here. You only see classes in your styles, at times you are free.</p>
           <h3 class="tc-h">Colleagues who need a sub</h3>
           <anvil-component type="RepeatingPanel" name="open_panel" prop:item_template="ArviBook.Items.SubCard" prop:role='["ui-list-panel"]'></anvil-component>
           <div class="ui-empty tc-empty" anvil:name="no_open"><i class="ic ic-check"></i><p>No open requests. Everyone's covered.</p></div>
@@ -45,6 +45,9 @@
             <anvil-component type="RepeatingPanel" name="lines_panel" prop:item_template="ArviBook.Items.TableRow"></anvil-component>
           </div>
           <div class="ui-empty tc-empty" anvil:name="no_pay"><i class="ic ic-wallet"></i><p anvil:dom-node="no_pay_text"></p></div>
+          <div class="hb-section" anvil:name="runs_part"><h2>Closed pay runs</h2>
+          <p class="muted small">What your studio has closed for you. Something wrong? Tell them before they pay.</p>
+          <anvil-component type="RepeatingPanel" name="runs_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component></div>
           <p class="ui-hint tc-hint">Students = checked in or booked (no-shows and late cancels don't count). Your studio pays you directly; this statement is what you're owed.</p>
         </div>
         <div anvil:name="reviews_part">

@@ -47,6 +47,21 @@ class Today(TodayTemplate):
                                     "amount": hb.money(p.get("price")), "action": "Mark paid", "action_role": ["btn-clay"],
                                     "id": p["id"], "on_action": self._paid} for p in d["unpaid"]]
         self.all_paid.visible = not d["unpaid"]
+        fees = d.get("fees") or []
+        self.fees_part.visible = bool(fees)
+        self.fees_panel.items = [{"title": f["who"], "who": f["who"], "sub": "%s · %s, %s" % ("No-show" if f["kind"] == "no_show" else "Late cancel", f["title"], hb.date(f["start"])),
+                                  "amount": hb.money(f["amount"]), "action": "Paid", "action_role": ["btn-clay"], "on_action": self._fee_paid,
+                                  "action2": "Waive", "on_action2": self._fee_waive, "id": f["id"]} for f in fees]
+
+    def _fee_paid(self, item):
+        if hb.mark_paid(fee=item["id"]):
+            self.load()
+
+    def _fee_waive(self, item):
+        why = hb.reason("Waive the fee?", "%s owes nothing, and the class credit goes back too." % hb.first_name(item["title"]), "Waive it", "e.g. Ill, called the desk")
+        if why and state.call("forgive", item["id"], why):
+            state.toast("Waived.", "ok")
+            self.load()
 
     def _paid(self, item):
         if hb.mark_paid(item["id"]):

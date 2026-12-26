@@ -1,0 +1,16 @@
+<anvil-form layout="ArviBook.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap"><div class="ui-narrow nd-hb-paid">
+      <i class="ic ic-clock" anvil:dom-node="icon"></i>
+      <h1 anvil:dom-node="title"></h1>
+      <p class="muted" anvil:dom-node="text"></p>
+      <p class="ui-note" anvil:name="test_note">Test mode: no real money moved.</p>
+      <div class="ui-row">
+        <a class="ui-btn primary" href="#discover" anvil:name="class_link"><i class="ic ic-mat"></i><span anvil:dom-node="class_text"></span></a>
+        <a class="ui-btn" href="#discover" anvil:name="studio_link"><span anvil:dom-node="studio_text"></span></a>
+        <anvil-component type="Button" name="again_button" prop:text="Check again" prop:role='["btn","btn-primary","ic-refresh"]'></anvil-component>
+        <a class="ui-btn ghost" href="#practice/wallet"><i class="ic ic-wallet"></i>My wallet</a>
+      </div>
+    </div></div>
+  </anvil-block>
+</anvil-form>

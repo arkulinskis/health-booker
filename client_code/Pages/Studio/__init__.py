@@ -89,8 +89,9 @@ class Studio(StudioTemplate):
         mine = [p for p in d["passes"] if p.get("state") in ("active", "paused")]
         self.mine_card.visible = bool(mine)
         self.mine_panel.items = [{"p": p} for p in mine]
-        hb.text(dn["good"], "Cancel for free up to %s hours before class. %s Pay the studio at your first visit." % (
-            s.get("cancel_hours"), "Your waiver is signed." if d.get("waiver") else "You'll sign a short waiver the first time you book."))
+        hb.text(dn["good"], "Cancel for free up to %s hours before class. %s %s" % (
+            s.get("cancel_hours"), "Your waiver is signed." if d.get("waiver") else "You'll sign a short waiver the first time you book.",
+            "Pay by card or at the studio." if (d.get("cards") or {}).get("on") else "Pay the studio at your first visit."))
         self.powered.visible = self.solo
         self._draw_room()
 
@@ -125,7 +126,9 @@ class Studio(StudioTemplate):
 
     def _draw_pricing(self):
         self.products_panel.items = [{"p": p, "host": self} for p in self.d["products"]]
-        hb.text(self.dom_nodes["pay_studio"], self.d["studio"]["name"])
+        name = self.d["studio"]["name"]
+        hb.text(self.dom_nodes["pay_text"], ("Pay %s by card on Stripe's page, or at the studio. ArviBook adds no fees." if (self.d.get("cards") or {}).get("on")
+                                             else "You pay %s directly at your first visit. ArviBook adds no fees.") % name)
 
     def _draw_teachers(self):
         me = state.me()
@@ -145,8 +148,8 @@ class Studio(StudioTemplate):
         self.amen_block.visible = bool(s.get("amenities"))
         hb.fill(dn["amenities"], [(a, "st-amen-i", "check") for a in s.get("amenities") or []])
         hb.fill(dn["styles"], [(x, "hb-tag", None) for x in s.get("styles") or []])
-        hb.text(dn["policy"], "Free cancellation until %s hours before class. Later cancels and no-shows count against your "
-                "pass. If the studio cancels, your credit comes back automatically." % s.get("cancel_hours"))
+        hb.text(dn["policy"], (s.get("rule_text") or "Free to cancel until %s hours before class." % s.get("cancel_hours")) +
+                " If the studio cancels, your credit comes back automatically.")
         hb.text(dn["waiver"], s.get("waiver_text"))
         can_gift = any(p.get("kind") in ("pack", "unlimited") and p.get("state") == "active" for p in self.d["passes"])
         self.gift_card.visible = can_gift
@@ -217,7 +220,7 @@ class Studio(StudioTemplate):
             router.need_account(window.location.hash, "Create your free account first. It works at every studio.")
             return
         rest = [x for x in self.d["products"] if x["id"] != p["id"]]
-        if hb.shop(self.d["studio"], [p] + rest):
+        if hb.shop(self.d["studio"], [p] + rest, cards=self.d.get("cards")):
             self.load()
 
     @handle("intro_button", "click")

@@ -2,9 +2,11 @@
   <h2 class="dlg-h">Choose a pass</h2>
   <p anvil:dom-node="lead" class="muted"></p>
   <anvil-component type="RepeatingPanel" name="products_panel" prop:item_template="ArviBook.Items.ShopProduct" prop:role='["hb-shop"]'></anvil-component>
-  <p class="ui-hint hb-shop-hint"><i class="ic ic-info"></i> ArviBook doesn't take card payments yet: you pay the studio at your first visit (card, cash or e-Transfer). No fees on top.</p>
+  <p class="ui-hint hb-shop-hint"><i class="ic ic-info"></i> <span anvil:dom-node="hint"></span></p>
+  <p class="ui-note" anvil:name="test_note">Test mode: no real card is charged.</p>
   <div class="ui-row end">
     <anvil-component type="Button" name="cancel_button" prop:text="Cancel" prop:role='["btn","btn-ghost"]'></anvil-component>
     <anvil-component type="Button" name="get_button" prop:text="Get this pass" prop:role='["btn","btn-primary","ic-ticket"]'></anvil-component>
+    <anvil-component type="Button" name="card_button" prop:role='["btn","btn-primary","ic-lock"]'></anvil-component>
   </div>
 </div>

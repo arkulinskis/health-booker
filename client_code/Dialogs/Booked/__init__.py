@@ -24,13 +24,15 @@ class Booked(BookedTemplate):
         hb.text(d["wait_title"], "You're #%s on the waitlist" % (b.get("waitlist_pos") or 1))
         hb.text(d["title"], c["title"])
         hb.text(d["when"], hb.when(c["start"]))
-        hb.text(d["where"], (s.get("name") or "") + (", " + s["address"] if s.get("address") else ""))
+        hb.text(d["wait_text"], hb.ASK_NOTE[bool(b.get("wl_ask"))])
+        hb.text(d["where"], "Online: the link opens here one hour before class" if c.get("online") == "only" else (s.get("name") or "") + (", " + s["address"] if s.get("address") else ""))
         self.mat_line.visible = bool(b.get("spot"))
         hb.text(d["mat"], "Mat %s" % b.get("spot"))
         self.pass_line.visible = bool(b.get("pass_name"))
         hb.text(d["pass_name"], b.get("pass_name"))
         self.cancel_line.visible = not wait and bool(b.get("cancel_by"))
-        hb.text(d["cancel_by"], "Free to cancel until " + hb.when(b.get("cancel_by")))
+        fee = (b.get("terms") or {}).get("late_fee")
+        hb.text(d["cancel_by"], "Free to cancel until " + hb.when(b.get("cancel_by")) + (". Later, a fee of %s is owed at the studio" % hb.money(fee) if fee else ""))
         self.usual_button.visible = c.get("kind") != "workshop"
         self._n = 0
         self._timer = None

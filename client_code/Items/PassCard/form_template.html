@@ -4,8 +4,12 @@
     <div anvil:dom-node="name"></div>
     <div class="big"><span anvil:dom-node="big"></span><span class="small muted pr-of" anvil:dom-node="of"></span></div>
     <div class="small muted" anvil:dom-node="dates"></div>
+    <div class="small" anvil:dom-node="near"></div>
     <div class="ui-badge warn pr-pay" anvil:name="pay"><span anvil:dom-node="pay_text"></span></div>
     <div class="ui-row">
+      <anvil-component type="Button" name="card_button" prop:text="Pay by card" prop:role='["btn", "btn-sm", "btn-primary", "ic-lock"]'></anvil-component>
+      <anvil-component type="Button" name="portal_button" prop:text="Change card" prop:role='["btn", "btn-sm"]'></anvil-component>
+      <anvil-component type="Button" name="stop_button" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
       <anvil-component type="Button" name="pause_button" prop:text="Pause membership" prop:role='["btn", "btn-sm"]'></anvil-component>
       <a class="ui-btn sm ghost" anvil:name="book_link" href="#discover">Book here <i class="ic ic-arrow"></i></a>
     </div>

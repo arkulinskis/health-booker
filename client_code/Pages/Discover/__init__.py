@@ -7,7 +7,7 @@ from ... import hb, router, state
 
 TIMES = [("morning", "Morning", 0, 12), ("midday", "Midday", 12, 17), ("evening", "Evening", 17, 24)]
 TOGGLES = [("beginner", "Beginner-friendly"), ("heated", "Heated"), ("unheated", "Not heated"), ("french", "En français"),
-           ("open", "Mats left"), ("following", "Following"), ("workshop", "Workshops")]
+           ("open", "Mats left"), ("online", "Online"), ("following", "Following"), ("workshop", "Workshops")]
 
 
 class Discover(DiscoverTemplate):
@@ -20,7 +20,7 @@ class Discover(DiscoverTemplate):
         self.tab = "studios" if args and args[0] == "studios" else "classes"
         saved = state.store_dict("discover")
         self.st: dict = {"day": None, "q": "", "time": saved.get("time") or "", "style": saved.get("style") or "",
-                         "hood": saved.get("hood") or "", "on": dict(saved.get("on") or {})}
+                         "hood": saved.get("hood") or "", "on": dict(saved.get("on") or {}), "suits": [str(x) for x in saved.get("suits") or []]}
         self._timer = None
         state.set_control_attr(self.style_box, "aria-label", "Style")
         self.load()
@@ -35,7 +35,7 @@ class Discover(DiscoverTemplate):
 
     def _save(self):
         state.store_set("discover", {"time": self.st["time"], "style": self.st["style"], "hood": self.st["hood"],
-                                     "on": self.st["on"]})
+                                     "on": self.st["on"], "suits": self.st["suits"]})
 
     def matches(self, c):
         st, f = self.st, self.d["follows"]
@@ -56,6 +56,10 @@ class Discover(DiscoverTemplate):
             return False
         on, tags = st["on"], c.get("tags") or []
         if on.get("beginner") and not (c.get("level") == "beginner" or "Beginner-friendly" in tags):
+            return False
+        if any(x not in tags for x in st["suits"]):
+            return False
+        if on.get("online") and not c.get("online"):
             return False
         if on.get("heated") and not c.get("heated"):
             return False
@@ -116,9 +120,16 @@ class Discover(DiscoverTemplate):
                          "num": int(window.HBD.fmt.dayNum(iso)), "count": by_day.get(k, 0), "on": k == st["day"], "host": self})
         self.days_panel.items = days
         me = state.me()
+        here = [n for n, _ in d.get("suits") or [] if n != "Beginner-friendly"]  # that one has its own chip already
+        here = [n for n in here if n in st["suits"] or any(n in (c.get("tags") or []) for c in d["classes"])]
+        self.suits_part.visible = bool(here)
+        self.suits_panel.items = [{"group": "suit", "key": n, "label": n, "on": n in st["suits"], "host": self} for n in here]
+        meaning = dict((n, text) for n, text in d.get("suits") or [])
+        hb.text(self.dom_nodes["suits_text"], " ".join(meaning.get(n, "") for n in st["suits"]))
+        hb.text(self.dom_nodes["suits_word"], "What do you need?" if not st["suits"] else "You need: " + ", ".join(st["suits"]).lower())
         chips = [{"group": "time", "key": t[0], "label": t[1], "on": st["time"] == t[0], "host": self} for t in TIMES]
         for key, label in TOGGLES:
-            if key == "following" and not me:
+            if key == "following" and not me or key == "online" and not (st["on"].get(key) or any(c.get("online") for c in d["classes"])):
                 continue
             chips.append({"group": "tog", "key": key, "label": label, "on": bool(st["on"].get(key)), "host": self,
                           "icon": "flame" if key == "heated" else "heart" if key == "following" else None})
@@ -128,7 +139,7 @@ class Discover(DiscoverTemplate):
         self.empty.visible = not rows
         day = hb.rel_day(st["day"] + "T12:00:00")
         self.count_label.text = "%s %s" % (hb.plural(len(rows), "class", "classes"), day.lower() if day in ("Today", "Tomorrow") else "on " + day)
-        n_on = len([k for k, v in st["on"].items() if v]) + sum(1 for k in ("time", "style", "hood") if st[k])
+        n_on = len([k for k, v in st["on"].items() if v]) + sum(1 for k in ("time", "style", "hood") if st[k]) + len(st["suits"])
         self.clear_button.visible = bool(n_on)
         self.clear_button.text = "Clear " + hb.plural(n_on, "filter")
 
@@ -148,6 +159,8 @@ class Discover(DiscoverTemplate):
         st = self.st
         if group == "time":
             st["time"] = "" if st["time"] == key else key
+        elif group == "suit":
+            st["suits"] = [x for x in st["suits"] if x != key] if key in st["suits"] else st["suits"] + [key]
         else:
             st["on"][key] = not st["on"].get(key)
             if key == "heated" and st["on"][key]:
@@ -158,7 +171,7 @@ class Discover(DiscoverTemplate):
         self.draw_list()
 
     def chip_panel_for(self, group):
-        return self.chips_panel
+        return self.suits_panel if group == "suit" else self.chips_panel
 
     @handle("style_box", "change")
     def style_box_change(self, **event_args):
@@ -185,7 +198,7 @@ class Discover(DiscoverTemplate):
 
     @handle("clear_button", "click")
     def clear_button_click(self, **event_args):
-        self.st.update(time="", style="", hood="", on={})
+        self.st.update(time="", style="", hood="", on={}, suits=[])
         self.style_box.selected_value = ""
         self.hood_box.selected_value = ""
         self._save()

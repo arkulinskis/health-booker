@@ -26,6 +26,7 @@ PAGES = {
     "inbox": ("user", "Inbox"),
     "teach": ("user", "Teach"),
     "manage": ("user", "Run my studio"),
+    "paid": ("user", "Your payment"),
     "kiosk": ("user", "Check-in"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
@@ -87,6 +88,9 @@ def _form(name):
     if name == "manage":
         from .Pages.Manage import Manage
         return Manage
+    if name == "paid":
+        from .Pages.Paid import Paid
+        return Paid
     if name == "kiosk":
         from .Pages.Kiosk import Kiosk
         return Kiosk

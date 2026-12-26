@@ -34,7 +34,7 @@ class Roster(RosterTemplate):
         self.people_panel.items = [{"p": p, "mgr": mgr, "started": started, "host": self} for p in people]
         self.nobody.visible = not people
         self.wait_part.visible = bool(waiting)
-        self.wait_panel.items = [{"title": p["name"], "sub": "Joined " + hb.ago(p.get("wl_at")), "who": str(i + 1)}
+        self.wait_panel.items = [{"title": p["name"], "sub": "Joined " + hb.ago(p.get("wl_at")) + ((". A mat is held for them until " + hb.time(p["offer_until"])) if p.get("offer_until") else ""), "who": str(i + 1)}
                                  for i, p in enumerate(waiting)]
         self.walkin.visible = mgr
         self._draw_map(d.get("room"), people)
@@ -91,8 +91,11 @@ class Roster(RosterTemplate):
             self.load()
 
     def forgive(self, booking_id):
+        why = hb.reason("Forgive it?", "The class credit goes back, and an open fee goes away. Your team sees the reason.", "Forgive", "e.g. Ill, called the desk")
+        if not why:
+            return
         self.changed = True
-        if state.call("forgive", booking_id):
+        if state.call("forgive", booking_id, why):
             state.toast("Forgiven: their credit is back.", "ok")
             self.load()
 

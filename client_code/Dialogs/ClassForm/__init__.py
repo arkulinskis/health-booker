@@ -51,6 +51,10 @@ class ClassForm(ClassFormTemplate):
         self.intensity_box.selected_value = int(c.get("intensity") or 2)
         self.heated_box.checked = bool(c.get("heated"))
         self.tags = set(c.get("tags") or [])
+        self.link_box.text = c.get("online_link") or ""
+        self.online_box.items = [("In the studio and online", "both"), ("Online only", "only")]
+        self.online_box.selected_value = "only" if c.get("online") == "only" else "both"
+        self._link()
         self.about_box.text = c.get("about") or ""
         self.repeat_field.visible = self.is_new
         self.repeat_box.items = [("Just once" if n == 1 else "%d weeks" % n, n) for n in (1, 2, 4, 6, 8, 12)]
@@ -59,14 +63,29 @@ class ClassForm(ClassFormTemplate):
         self.scope_box.items = [("This class only", "one"), ("This and the following ones", "future")]
         self.cancel_class_button.visible = not self.is_new and c.get("status") != "cancelled"
         self.roster_button.visible = not self.is_new
+        self.sub_button.visible = not self.is_new and c.get("status") != "cancelled" and hb.ms(start) > hb.now_ms()
         self.save_button.text = "Add to schedule" if self.is_new else "Save"
         self.draw_tags()
 
     def draw_tags(self):
-        self.tags_panel.items = [{"group": "tag", "key": t, "label": t, "on": t in self.tags, "host": self} for t in self.s.get("tags") or []]
+        suits = [list(x) for x in self.s.get("suits") or []]
+        names = [n for n, _ in suits]
+        self.suits_panel.items = [{"group": "suit", "key": n, "label": n, "on": n in self.tags, "host": self} for n in names]
+        hb.text(self.dom_nodes["suits_text"], " ".join("%s: %s" % (n, text) for n, text in suits if n in self.tags) or "Only tick what is true every time this class runs.")
+        self.tags_panel.items = [{"group": "tag", "key": t, "label": t, "on": t in self.tags, "host": self} for t in self.s.get("tags") or [] if t not in names]
 
     def chip_panel_for(self, group):
-        return self.tags_panel
+        return self.suits_panel if group == "suit" else self.tags_panel
+
+    @handle("link_box", "change")
+    def _link(self, **event_args):
+        self.online_field.visible = bool((self.link_box.text or "").strip())
+
+    @handle("sub_button", "click")
+    def sub_button_click(self, **event_args):
+        from ..AskSub import AskSub
+        if hb.ask(AskSub(class_id=self.c["id"], teacher=(self.c.get("teacher") or {}).get("name"))):
+            self.changed = True
 
     def chip(self, group, key):
         if key in self.tags:
@@ -104,6 +123,7 @@ class ClassForm(ClassFormTemplate):
                    "minutes": self._int(self.minutes_box, 60), "capacity": self._int(self.capacity_box, 12),
                    "kind": self.kind_box.selected_value, "price": self._int(self.price_box, 0),
                    "intensity": self.intensity_box.selected_value, "heated": bool(self.heated_box.checked),
+                   "online_link": (self.link_box.text or "").strip(), "online": self.online_box.selected_value,
                    "about": self.about_box.text or "", "repeat_weeks": self.repeat_box.selected_value or 1,
                    "scope": self.scope_box.selected_value or "one", "tags": [t for t in self.s.get("tags") or [] if t in self.tags]}
         self.save_button.enabled = False

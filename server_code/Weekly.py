@@ -79,6 +79,11 @@ def _free_spot(c, spot):
     return not any(b["spot"] == spot and b["status"] in Mo.TAKES_MAT for b in app_tables.bookings.search(klass=c))
 
 
+def _cards(s):
+    from . import Cards  # here, because Cards uses this module for local times
+    return Cards.offer(s)
+
+
 @anvil.server.callable(require_user=True)
 def usual_preview(class_id, spot=None):
     """Every week of the plan, as it stands now. Nothing is booked here."""
@@ -121,7 +126,7 @@ def usual_preview(class_id, spot=None):
     if out and out[0]["state"] == "past":
         out = out[1:]
     return {"weeks": out, "title": c["title"], "studio": {"slug": c["studio"]["slug"], "name": c["studio"]["name"], "accent": c["studio"]["accent"] or "sage"},
-            "spot": spot, "cancel_hours": Mo.cancel_hours(c["studio"]), "products": Mo.shop(me, c["studio"])}
+            "spot": spot, "cancel_hours": Mo.cancel_hours(c["studio"]), "products": Mo.shop(me, c["studio"]), "cards": _cards(c["studio"])}
 
 
 @anvil.server.callable(require_user=True)

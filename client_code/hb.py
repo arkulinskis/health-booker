@@ -19,7 +19,7 @@ LEVEL = {"all": "All levels", "beginner": "Beginner", "intermediate": "Intermedi
 MOODS = ["Heavy", "Tired", "Okay", "Light", "Glowing"]
 INTENSITY = ["", "Very gentle", "Gentle", "Moderate", "Strong", "Very strong"]
 KIND = {"intro": "Intro offer", "dropin": "Drop-in", "pack": "Class pack", "unlimited": "Membership",
-        "friend": "Friend pass", "workshop": "Workshop"}
+        "friend": "Friend pass", "workshop": "Workshop", "neighbour": "Neighbour pass"}
 STYLES = ["Vinyasa", "Hatha", "Yin", "Restorative", "Hot", "Ashtanga", "Prenatal", "Pilates", "Breathwork",
           "Meditation", "Mobility", "Kids & family", "Chair", "Sound"]
 
@@ -177,6 +177,8 @@ def class_tags(c, all_tags=False):
         tags.append(("Heated", "hb-tag heat", "flame"))
     if c.get("kind") == "workshop":
         tags.append(("Workshop · " + money(c.get("price")), "hb-tag heat", None))
+    if c.get("online"):
+        tags.append(("Online" if c["online"] == "only" else "Also online", "hb-tag", None))
     if c.get("sub"):
         t = c.get("teacher") or {}
         tags.append(("Sub: %s for %s" % (first_name(t.get("name")), first_name(c.get("orig_teacher"))), "hb-tag sub", None))
@@ -267,13 +269,18 @@ def _dialog(form, large=False):
     return alert(form, buttons=[], large=large, role="app-dialog", dismissible=True)
 
 
+def wl_ask():
+    """How a free mat should reach me: offered for 20 minutes (the default), or just move me in. Remembered here."""
+    return state.store_get("wl-ask", True) is not False
+
+
 def book(c, pass_id=None, spot=None, wl_hours=0):
     """Book a class (or join its waitlist). The server says what's missing: a waiver (sign it here, once per studio)
-    or a pass (choose one: paid at the studio). Returns the booking dict, or None."""
+    or a pass (choose one: paid at the studio or by card). Returns the booking dict, or None."""
     if not state.me():
         router.need_account("#class/" + c["id"], "Create your free account to book. One account works at every studio.")
         return None
-    r = anvil.server.call("book_class", c["id"], pass_id, spot, wl_hours)
+    r = anvil.server.call("book_class", c["id"], pass_id, spot, wl_hours, wl_ask())
     if r.get("ok"):
         if r.get("note"):
             state.toast(r["note"], "error")
@@ -283,7 +290,7 @@ def book(c, pass_id=None, spot=None, wl_hours=0):
     if r.get("need") == "waiver":
         return book(c, pass_id, spot, wl_hours) if waiver(c["studio"], r.get("waiver_text") or "") else None
     if r.get("need") == "pass":
-        p = shop(c["studio"], r.get("products") or [], c)
+        p = shop(c["studio"], r.get("products") or [], c, r.get("cards"))
         return book(c, p["id"], spot, wl_hours) if p else None
     state.toast(r.get("error") or "That didn't work.", "error")
     return None
@@ -294,10 +301,54 @@ def waiver(studio, waiver_text):
     return bool(_dialog(Waiver(studio=studio, waiver_text=waiver_text)))
 
 
-def shop(studio, products, klass=None):
-    """Choose and get a pass for a studio (paid at the desk). Returns the new pass dict, or None."""
+def shop(studio, products, klass=None, cards=None):
+    """Choose and get a pass for a studio. Paid at the desk: returns the new pass dict, or None. Paid by card: the
+    browser goes to Stripe's page and comes back to #paid/<session> (Pages/Paid)."""
     from .Dialogs.Shop import Shop
-    return _dialog(Shop(studio=studio, products=products, klass=klass))
+    return _dialog(Shop(studio=studio, products=products, klass=klass, cards=cards))
+
+
+def pay_card(what=None, slug=None, pass_id=None, klass=None):
+    """Go to Stripe's payment page for a pass. The card number is typed there, never here."""
+    r = state.call("card_checkout", what, slug, pass_id)
+    if not r:
+        return False
+    state.store_set("pay-class", {"id": klass["id"], "title": klass["title"]} if klass else None)  # Pages/Paid offers it again
+    window.location.href = r["url"]
+    return True
+
+
+def reason(title, body, ok, placeholder="", least=3):
+    """Ask for a short reason. Returns the text, or None."""
+    from .Dialogs.Reason import Reason
+    return _dialog(Reason(title=title, body=body, ok=ok, placeholder=placeholder, least=least))
+
+
+def join_online(c):
+    """The video link of a class, asked from the server at the moment it is needed."""
+    r = state.call("online_link", c["id"])
+    if not r:
+        return
+    st = r.get("state")
+    if st == "ready":
+        from .Dialogs.VideoLink import VideoLink
+        _dialog(VideoLink(url=r["url"], title=c["title"], staff=bool(r.get("staff"))))
+    elif st == "early":
+        state.toast("The link opens at %s, one hour before class." % time(r["opens"]))
+    elif st == "unpaid":
+        state.toast("Your pass isn't paid yet. Pay for it in your wallet or at the studio, then the link opens.", "error")
+    else:
+        state.toast("This class is over." if st == "closed" else "The link is only for people who booked this class.", "error")
+
+
+def offer(b, take):
+    """A mat is held for you, or simply free: take it, or pass it on. True when something changed."""
+    r = state.call("offer_answer", b["id"], take)
+    if not r:
+        return False
+    state.toast("The mat is yours. See you there!" if take else "Passed on. You keep your place for the next free mat.", "ok")
+    refresh_unread(True)
+    return True
 
 
 def booked(b):
@@ -318,7 +369,10 @@ def usual(c, spot=None):
     return bool(_dialog(Usual(data=r, class_id=c["id"])))
 
 
-# "Only move me in until..." for a waitlist (Model.WL_CHOICES)
+# How a free mat reaches someone on the waitlist, and "only until..." (Model.WL_CHOICES)
+ASK_ITEMS = [("Offer it to me for 20 minutes", True), ("Just move me in", False)]
+ASK_NOTE = {True: "You see the offer when you open ArviBook: we send no emails or texts. After 20 minutes the next person gets it, and you stay on the list.",
+            False: "You're booked the moment a mat frees up, even if you aren't looking. If that happens late, you can still cancel for free."}
 WL_ITEMS = [("Any time before class", 0), ("Until 1 hour before", 1), ("Until 2 hours before", 2), ("Until 4 hours before", 4),
             ("Until 12 hours before", 12)]
 
@@ -331,11 +385,15 @@ def cancel(b):
         title, body, ok, keep = "Leave the waitlist?", "You won't be moved into %s if a mat opens up." % c["title"], "Leave waitlist", "Cancel"
     elif b.get("late_if_cancel"):
         title = "Late cancel?"
+        t = b.get("terms") or {}
+        hrs = t.get("hours", hrs)
         body = ("It's less than %s hours before class, so this class still counts against your pass. The studio may "
                 "forgive it." % hrs)
-        if c.get("waiting") and (c.get("studio") or {}).get("refill_free", True):
+        if c.get("waiting") and t.get("refill_free", (c.get("studio") or {}).get("refill_free", True)):
             body = ("It's less than %s hours before class, but %s waiting. If they take your mat, your credit comes "
                     "straight back: the studio loses nothing, so you don't either." % (hrs, plural(c["waiting"], "person is", "people are")))
+        if t.get("late_fee"):
+            body += " You also owe %s a fee of %s, paid at the studio. Your card isn't charged." % ((c.get("studio") or {}).get("name") or "the studio", money(t["late_fee"]))
         ok, keep = "Cancel anyway", "Keep it"
     else:
         title = "Cancel this class?"
@@ -348,7 +406,7 @@ def cancel(b):
     if not r:
         return False
     res = r.get("result")
-    state.toast("Cancelled (late). Your mat goes to the next person waiting." if res == "late"
+    state.toast(("Cancelled (late)." + (" %s is owed at the studio." % money(r["fee"]) if r.get("fee") else "")) if res == "late"
                 else "Your mat went to someone on the waitlist, so your credit is back." if res == "refilled"
                 else "You left the waitlist." if res == "left_waitlist" else "Cancelled. Your credit is back.", "ok")
     return True
@@ -392,9 +450,10 @@ def roster(class_id):
     return f.changed
 
 
-def mark_paid(pass_id):
+def mark_paid(pass_id=None, fee=None):
+    """The desk took the money for a pass, or for the late fee on a booking (fee = its id)."""
     from .Dialogs.MarkPaid import MarkPaid
-    return bool(_dialog(MarkPaid(pass_id=pass_id)))
+    return bool(_dialog(MarkPaid(pass_id=pass_id, fee=fee)))
 
 
 def ask(form, large=False):

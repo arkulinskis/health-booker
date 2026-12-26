@@ -23,6 +23,10 @@
           <anvil-component type="DropDown" name="hood_box"></anvil-component>
         </div>
         <anvil-component type="RepeatingPanel" name="chips_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips","scroll"]'></anvil-component>
+        <details class="nd-hb-need" anvil:name="suits_part"><summary><span anvil:dom-node="suits_word"></span></summary>
+          <anvil-component type="RepeatingPanel" name="suits_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips"]'></anvil-component>
+          <p class="small muted"><span anvil:dom-node="suits_text"></span> Set by each studio. Pregnant or not sure? Ask your doctor or midwife first.</p>
+        </details>
         <button type="button" anvil:on-dom:click="self.matcher_click" class="ds-match"><i class="ic ic-sparkle"></i><span><b>Not sure what to try?</b><span class="muted small">Four quick questions and we'll suggest three classes.</span></span></button>
         <div class="ds-count">
           <anvil-component type="Label" name="count_label"></anvil-component>

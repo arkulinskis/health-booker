@@ -36,8 +36,14 @@ class ClientDetail(ClientDetailTemplate):
                                     "badge": "Paid" if p.get("paid") else "", "badge_cls": "good",
                                     "action": None if p.get("paid") else "Mark paid · " + hb.money(p.get("price")), "action_role": ["btn-clay"],
                                     "id": p["id"], "on_action": self._paid} for p in d["passes"]]
-        self.visits_panel.items = [{"cells": [("%s · %s" % (hb.date(b["start"]), b.get("title")), "c"), ((b.get("status") or "").replace("_", " "), "c ui-badge")],
+        self.visits_panel.items = [{"cells": [("%s · %s" % (hb.date(b["start"]), b.get("title")), "c"), ((b.get("status") or "").replace("_", " ") + self._fee(b), "c ui-badge")],
                                     "cls": "mg-visit"} for b in d["bookings"][:25]]
+
+    def _fee(self, b):
+        f: dict = b.get("fee") or {}
+        if not f:
+            return (", forgiven: " + b["waived"]["reason"]) if (b.get("waived") or {}).get("reason") else ""
+        return ", fee %s %s" % (hb.money(f.get("amount")), {"owed": "owed", "paid": "paid"}.get(f.get("state"), "waived: " + (f.get("reason") or "")))
 
     def _paid(self, item):
         if hb.mark_paid(item["id"]):

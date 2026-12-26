@@ -25,6 +25,8 @@ class StaffCard(StaffCardTemplate):
             hb.text(d["n_pay"], hb.money0(t.get("pay")))
             hb.text(d["n_rating"], ("%.1f" % t["rating"]) if t.get("rating_n") else "–")
             rule = "Pay: %s per class" % hb.money0(t.get("pay_base"))
+            if t.get("pay_hour"):
+                rule += " + %s per hour" % hb.money0(t["pay_hour"])
             if t.get("pay_per_head"):
                 rule += " + %s per student after %s" % (hb.money0(t["pay_per_head"]), t.get("pay_after"))
             if t.get("subs_covered"):

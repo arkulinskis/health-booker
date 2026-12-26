@@ -5,14 +5,16 @@ from ... import state
 
 
 class MarkPaid(MarkPaidTemplate):
-    """The desk marks a pass paid (mark_paid) with how it was paid. Closes with True when done."""
+    """The desk marks a pass paid (mark_paid), or a late fee (fee = the booking), with how it was paid. True when done."""
 
-    def __init__(self, pass_id=None, **properties):
+    def __init__(self, pass_id=None, fee=None, **properties):
         super().__init__(**properties)
         self.pass_id = pass_id
+        self.fee = fee
+        self.comp_button.visible = fee is None  # a fee is waived with a reason instead
 
     def _paid(self, method):
-        if state.call("mark_paid", self.pass_id, method):
+        if state.call("fee_paid", self.fee, method) if self.fee else state.call("mark_paid", self.pass_id, method):
             state.toast("Marked paid.", "ok")
             self.raise_event("x-close-alert", value=True)
 

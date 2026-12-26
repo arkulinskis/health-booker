@@ -23,5 +23,8 @@
   <div class="hb-section"><h2>To collect at the desk</h2>
     <anvil-component type="RepeatingPanel" name="unpaid_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
     <p class="muted" anvil:name="all_paid">Nothing to collect. Every pass is paid.</p>
+    <div anvil:name="fees_part"><h3 class="nd-hb-h3">Late cancel and no-show fees</h3>
+    <p class="muted small">Agreed when they booked. No card is charged by itself: take it at the desk, or waive it.</p>
+    <anvil-component type="RepeatingPanel" name="fees_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component></div>
   </div>
 </div>

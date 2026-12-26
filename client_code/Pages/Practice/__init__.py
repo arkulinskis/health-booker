@@ -39,7 +39,7 @@ class Practice(PracticeTemplate):
         hb.text(dn["k_hours"], hb.one_dp(s["hours"]))
         self.mood_bit.visible = bool(s["mood"])
         hb.text(dn["k_mood"], hb.MOODS[int(round(s["mood"])) - 1].lower() if s["mood"] else "")
-        live = [p for p in d["passes"] if p.get("state") in ("active", "paused")]
+        live = [p for p in d["passes"] if p.get("state") in ("active", "paused")] + (d.get("brought") or [])
         hb.text(dn["n_upcoming"], len(d["upcoming"]) or "")
         dn["n_upcoming"].hidden = not d["upcoming"]
         hb.text(dn["n_wallet"], len(live) or "")
@@ -116,7 +116,12 @@ class Practice(PracticeTemplate):
     def _draw_wallet(self):
         d = self.d
         self.passes_panel.items = [{"p": p, "host": self} for p in d["passes"]]
-        self.no_passes.visible = not d["passes"]
+        came = d.get("brought") or []
+        self.no_passes.visible = not d["passes"] and not came
+        self.brought_part.visible = bool(came)
+        self.brought_panel.items = [{"title": b.get("pass") or "Your details", "sub": "%s%s%s" % (b["studio"], " · " + b["left"] if b.get("left") else "",
+                                     " · until " + hb.full_date(b["expires"]) if b.get("expires") else ""),
+                                     "action": "Put it in my wallet", "action_role": ["btn-primary"], "id": b["id"], "on_action": self._claim} for b in came]
         self.late_part.visible = bool(d["late"])
         self.late_panel.items = [self._late_item(b) for b in d["late"]]
         self.friends_panel.items = [{"title": f["studio"], "sub": "Created " + hb.ago(f.get("created")),
@@ -143,6 +148,24 @@ class Practice(PracticeTemplate):
         self.no_follows.visible = not self.d["follows"]
 
     # ---- actions
+    def _claim(self, item):
+        if state.call("brought_claim", item["id"]):
+            state.toast("It's in your wallet now.", "ok")
+            self.load()
+
+    def renewal(self, p):
+        on = p.get("card_state") == "ending"
+        end = hb.full_date(p.get("expires"))
+        text = "Your card is charged %s on %s, and then each time it renews." % (hb.money(p.get("price")), end) if on else "You keep it until %s, the day you've paid for. Nothing is charged after that." % end
+        if confirm(text, title="Renew it again?" if on else "Stop renewing?", role="app-dialog", buttons=[("Leave it as it is", False), ("Yes, renew it" if on else "Yes, stop", True)]):
+            if state.call("membership_renewal", p["id"], on):
+                state.toast("It renews again on %s." % end if on else "Stopped. It's yours until %s." % end, "ok")
+                self.load()
+
+    def offer_row(self, b, take):
+        hb.offer(b, take)
+        self.load()  # also when it didn't work: the mat may have gone to the next person
+
     def _copy_gift(self, item):
         hb.copy(hb.link("#gift/" + item["code"]), "Friend pass link copied.")
 

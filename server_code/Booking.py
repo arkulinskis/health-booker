@@ -124,7 +124,7 @@ def book_class(class_id, pass_id=None, spot=None, wl_hours=0, wl_ask=False):
     else:
         usable = Mo.usable_passes(me, c)
         if not usable:
-            return dict(C.fail("You need a pass for %s first." % s["name"]), need="pass", products=Mo.shop(me, s))
+            return dict(C.fail("You need a pass for %s first." % s["name"]), need="pass", products=Mo.shop(me, s), cards=_cards(s))
         p = usable[0]
     spot = C.text(spot, 4).upper() or None
     if Mo.flag(c, "online", "") == "only":
@@ -225,6 +225,11 @@ def _workshop_ticket(me, c):
                                      credits_total=1, credits_left=1, starts=C.now(), expires=C.aware(c["start"]) + dt.timedelta(days=1),
                                      paused_until=None, paid=price == 0, pay_method="free" if price == 0 else "",
                                      price=price, source="buy", created=C.now(), is_demo=False)
+
+
+def _cards(s):
+    from . import Cards  # here, because Cards imports this module's pass maker
+    return Cards.offer(s)
 
 
 @anvil.server.callable(require_user=True)

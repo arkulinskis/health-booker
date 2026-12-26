@@ -5,8 +5,8 @@ from ... import hb, state
 
 
 class Line(LineTemplate):
-    """A plain row: title, a line under it, optional initials, amount, badge and one action button.
-    item = {title, sub, who, amount, badge, badge_cls, action, action_role, on_action(item)}."""
+    """A plain row: title, a line under it, optional initials, amount, badge and one or two action buttons.
+    item = {title, sub, who, amount, badge, badge_cls, action, action_role, on_action(item), action2, on_action2(item)}."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
@@ -26,6 +26,16 @@ class Line(LineTemplate):
         if it.get("action"):
             self.action_button.text = it["action"]
             self.action_button.role = ["btn", "btn-sm"] + list(it.get("action_role") or [])
+
+        self.action2_button.visible = bool(it.get("action2"))
+        self.action2_button.text = it.get("action2") or ""
+        for b, k in ((self.action_button, "action"), (self.action2_button, "action2")):
+            if it.get(k):
+                state.set_control_attr(b, "aria-label", "%s: %s" % (it[k], it.get("title") or ""))
+
+    @handle("action2_button", "click")
+    def action2_button_click(self, **event_args):
+        self.item["on_action2"](self.item)
 
     @handle("action_button", "click")
     def action_button_click(self, **event_args):

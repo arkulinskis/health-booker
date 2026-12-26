@@ -20,10 +20,14 @@ class SubCard(SubCardTemplate):
         hb.text(d["sub"], (c.get("studio") or {}).get("name", "") + ("" if mine else " · for " + (x.get("from") or "")) +
                 ((' · "%s"' % x["reason"]) if x.get("reason") else "") + " · %s booked" % c.get("booked", 0))
         st = x.get("status")
-        hb.text(d["badge"], ("Covered by " + (x.get("filled_by") or "")) if st == "filled" else "Waiting for a sub" if st == "open" else "Withdrawn")
+        hb.text(d["badge"], ("Covered by " + (x.get("filled_by") or "")) if st == "filled" else ("Asked %d" % x["asked"] + (", %d can't" % x["said_no"] if x.get("said_no") else "") if x.get("asked") else "Waiting for a sub") if st == "open" else "Withdrawn")
         d["badge"].className = "ui-badge " + {"filled": "good", "open": "warn"}.get(st, "")
         d["badge"].hidden = not mine
-        self.cover_button.visible = not mine
+        self.cover_button.visible = self.no_button.visible = not mine
+
+    @handle("no_button", "click")
+    def no_button_click(self, **event_args):
+        self.item["host"].decline(self.item["x"]["id"])
 
     @handle("cover_button", "click")
     def cover_button_click(self, **event_args):

@@ -28,6 +28,11 @@ class RosterPerson(RosterPersonTemplate):
             badges.append(("No-show", "ui-badge bad", None))
         if p.get("unpaid"):
             badges.append(("Unpaid", "ui-badge warn", None))
+        f: dict = p.get("fee") or {}
+        if f.get("state") == "owed":
+            badges.append(("Owes " + hb.money(f.get("amount")), "ui-badge warn", None))
+        if p.get("from_studio"):
+            badges.append(("Pass from " + p["from_studio"], "ui-badge", None))
         if not p.get("waiver"):
             badges.append(("No waiver", "ui-badge bad", None))
         hb.fill(d["badges"], badges)

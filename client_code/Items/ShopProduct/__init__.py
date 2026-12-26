@@ -16,7 +16,7 @@ class ShopProduct(ShopProductTemplate):
         self.first.visible = bool(p.get("intro_only"))
         hb.text(d["price"], hb.money(p.get("price")))
         what = "Unlimited classes" if p.get("kind") == "unlimited" or p.get("credits") is None else hb.plural(p["credits"], "class", "classes")
-        hb.text(d["what"], "%s · valid %s%s%s" % (what, hb.plural(p.get("days") or 30, "day"),
+        hb.text(d["what"], "%s · %s %s%s%s" % (what, "renews every" if p.get("renews") else "valid", hb.plural(p.get("days") or 30, "day"),
                                                  (" · " + p["about"]) if p.get("about") else "",
                                                  "" if p.get("eligible") else " · for new students"))
         self.btn.classes["on"] = bool(it.get("on"))

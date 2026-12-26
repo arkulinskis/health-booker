@@ -46,7 +46,7 @@ class Usual(UsualTemplate):
 
     @handle("pass_button", "click")
     def pass_button_click(self, **event_args):
-        if hb.shop(self.d["studio"], self.d.get("products") or []):
+        if hb.shop(self.d["studio"], self.d.get("products") or [], cards=self.d.get("cards")):
             d = state.call("usual_preview", self.class_id, self.d.get("spot"))
             if d:
                 self.d = d

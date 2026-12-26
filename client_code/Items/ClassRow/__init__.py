@@ -9,7 +9,7 @@ class ClassRow(ClassRowTemplate):
     """One class on a schedule (Discover, a studio's schedule, Practice > Upcoming).
     item = {c, mine, mode, b, solo, host}: mode "market" shows the studio, "studio" hides it, "upcoming" adds the
     booking line (mat, pass, calendar, cancel). The title is the real link; the rest of the card opens it too.
-    host.book_row(c, button) / host.cancel_row(b) do the work and reload the page."""
+    host.book_row(c, button) / host.cancel_row(b) / host.offer_row(b, take) do the work and reload the page."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
@@ -58,7 +58,14 @@ class ClassRow(ClassRowTemplate):
             hb.text(d["mat_badge"], ("#%s on the waitlist" % b.get("waitlist_pos")) if wait else
                     ("Mat " + b["spot"]) if b.get("spot") else "Any mat")
             d["mat_badge"].className = "ui-badge warn" if wait else "ui-badge"
-            hb.text(d["pass_name"], b.get("pass_name"))
+            held = b.get("offer_until")
+            hb.text(d["pass_name"], ("A mat is held for you until %s" % hb.time(held)) if held else "A mat is free right now" if b.get("can_take") else b.get("pass_name"))
+            self.take_button.visible = bool(b.get("can_take"))
+            self.pass_button.visible = bool(held)
+            soon = hb.ms(c["start"]) - hb.now_ms() < 3600000
+            self.join_button.visible = bool(c.get("online")) and not wait and soon
+            if b.get("can_take"):
+                d["mat_badge"].className = "ui-badge good"
             self.cal_button.visible = b["status"] == "booked"
             self.cancel_button.text = "Leave waitlist" if wait else "Cancel"
         anvil.js.get_dom_node(self.card).addEventListener("click", self._open)
@@ -71,6 +78,20 @@ class ClassRow(ClassRowTemplate):
     @handle("book_button", "click")
     def book_button_click(self, **event_args):
         self.item["host"].book_row(self.c, self.book_button)
+
+    @handle("take_button", "click")
+    def take_button_click(self, **event_args):
+        self.take_button.enabled = False
+        self.item["host"].offer_row(self.item["b"], True)
+
+    @handle("pass_button", "click")
+    def pass_button_click(self, **event_args):
+        self.pass_button.enabled = False
+        self.item["host"].offer_row(self.item["b"], False)
+
+    @handle("join_button", "click")
+    def join_button_click(self, **event_args):
+        hb.join_online(self.c)
 
     @handle("cal_button", "click")
     def cal_button_click(self, **event_args):

@@ -23,6 +23,12 @@ class ProductForm(ProductFormTemplate):
         self.about_box.text = p.get("about") or ""
         self.intro_box.checked = bool(p.get("intro_only"))
         self.active_box.checked = bool(p.get("active"))
+        self.renews_box.checked = bool(p.get("renews"))
+        self._kind()
+
+    @handle("kind_box", "change")
+    def _kind(self, **event_args):
+        self.renews_field.visible = self.kind_box.selected_value == "unlimited"
 
     @handle("save_button", "click")
     def save_button_click(self, **event_args):
@@ -32,7 +38,7 @@ class ProductForm(ProductFormTemplate):
         v = {"id": self.p.get("id"), "name": self.name_box.text or "", "kind": self.kind_box.selected_value,
              "credits": int(float(self.credits_box.text)) if (self.credits_box.text or "").strip() else None,
              "days": self.days_box.text or "30", "price": self.price_box.text or "0", "about": self.about_box.text or "",
-             "intro_only": bool(self.intro_box.checked), "active": bool(self.active_box.checked)}
+             "intro_only": bool(self.intro_box.checked), "renews": bool(self.renews_box.checked) and self.kind_box.selected_value == "unlimited", "active": bool(self.active_box.checked)}
         r = anvil.server.call("save_product", self.slug, v)
         if not r.get("ok"):
             self.message.text, self.message.visible = r.get("error") or "That didn't work.", True

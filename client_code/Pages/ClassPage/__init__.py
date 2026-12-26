@@ -27,6 +27,8 @@ class ClassPage(ClassPageTemplate):
         self.spot = str(args[2]).upper()[:4] if len(args) > 2 and args[1] == "mat" else None  # from a room on another page
         self.pass_id = None
         self.cutoff_box.items = hb.WL_ITEMS
+        self.ask_box.items = self.wlask_box.items = hb.ASK_ITEMS
+        self.wlask_box.selected_value = hb.wl_ask()
         self.wl_box.items = hb.WL_ITEMS
         self.wl_box.selected_value = int(state.store_get("wl-hours", 0) or 0)
         state.set_control_attr(self.room_button, "aria-label", "Book this mat")
@@ -70,10 +72,16 @@ class ClassPage(ClassPageTemplate):
         hb.text(dn["intensity"], hb.INTENSITY[int(c.get("intensity") or 2)])
         hb.text(dn["room"], (c.get("room") or {}).get("name") or s["name"])
         hb.text(dn["hood"], s.get("neighbourhood"))
+        if c.get("online"):
+            hb.text(dn["room"], "Online" if c["online"] == "only" else dn["room"].textContent + ", or online")
+            hb.text(dn["hood"], "The video link opens here one hour before class.")
+        suits = c.get("suits") or []
+        self.suits_part.visible = bool(suits)
+        self.suits_panel.items = [{"title": n, "sub": text} for n, text in suits]
         hb.text(dn["mats_n"], "%s of %s mats" % (c.get("booked"), c.get("capacity")))
         hb.text(dn["waiting"], ("%d waiting" % c["waiting"]) if c.get("waiting") else "")
         hb.text(dn["about"], c.get("about"))
-        self.address.visible = bool(s.get("address"))
+        self.address.visible = bool(s.get("address")) and c.get("online") != "only"
         hb.text(dn["address_text"], "%s, %s" % (s["name"], s.get("address") or ""))
         self.teacher_card.visible = bool(t)
         if t:
@@ -106,11 +114,15 @@ class ClassPage(ClassPageTemplate):
         if b and b["status"] in ("booked", "checked_in"):
             self.booked_box.visible = True
             past = bool(d.get("past"))
+            terms: dict = b.get("terms") or {}
+            fee = (" and %s is owed at the studio" % hb.money(terms["late_fee"])) if terms.get("late_fee") else ""
             hb.text(dn["booked_title"], "You came to this class" if past else "You're booked")
             hb.text(dn["booked_line"], ("Mat %s · " % b["spot"] if b.get("spot") else "Any mat · ") + (b.get("pass_name") or ""))
             hb.text(dn["booked_note"], "" if past else (
-                "It's inside the %s-hour window: cancelling now counts against your pass." % s.get("cancel_hours")
-                if b.get("late_if_cancel") else "Free to cancel until %s." % hb.when(b.get("cancel_by"))))
+                "It's inside the %s-hour window: cancelling now counts against your pass%s." % (terms.get("hours", s.get("cancel_hours")), fee)
+                if b.get("late_if_cancel") else "Free to cancel until %s.%s" % (hb.when(b.get("cancel_by")), " Later it counts against your pass%s." % fee if fee else "")))
+            self.join_button.visible = bool(c.get("online")) and not past
+            self.unpaid_note.visible = bool(b.get("unpaid")) and not past
             self.reflect_button.visible = past
             self.reflect_button.text = "Edit your reflection" if b.get("mood") else "How do you feel?"
             self.booked_actions.visible = not past
@@ -121,7 +133,14 @@ class ClassPage(ClassPageTemplate):
             return
         if b and b["status"] == "waitlist":
             self.wait_box.visible = True
-            hb.text(dn["wait_title"], "You're #%s on the waitlist" % b.get("waitlist_pos"))
+            held = b.get("offer_until")
+            hb.text(dn["wait_title"], "A mat is yours if you want it" if held else "A mat is free right now" if b.get("can_take") else "You're #%s on the waitlist" % b.get("waitlist_pos"))
+            hb.text(dn["wait_text"], ("Held for you until %s. After that the next person gets it." % hb.time(held)) if held else
+                    "You didn't answer the last offer in time, but nobody has taken it. First to press gets it." if b.get("can_take") and b.get("offer_missed") else
+                    "Take it now, before someone else does." if b.get("can_take") else hb.ASK_NOTE[bool(b.get("wl_ask"))])
+            self.take_row.visible = bool(b.get("can_take"))
+            self.pass_button.visible = bool(held)
+            self.ask_box.selected_value = bool(b.get("wl_ask"))
             h = int(b.get("wl_hours") or 0)
             self.cutoff_box.selected_value = h
             hb.text(dn["cutoff_note"], "" if not h else "Your cut-off has passed, so we won't move you in any more. Choose a later one if you can still come."
@@ -132,7 +151,10 @@ class ClassPage(ClassPageTemplate):
             self.late_box.visible = True
             asked = b.get("kindness") or ""
             self.ask_button.visible = not asked
-            hb.text(dn["late_text"], LATE_TEXT.get(asked, LATE_TEXT[""]))
+            f: dict = b.get("fee") or {}
+            hb.text(dn["late_text"], LATE_TEXT.get(asked, LATE_TEXT[""]) + (
+                " A fee of %s is owed at the studio, as shown when you booked." % hb.money(f.get("amount")) if f.get("state") == "owed" else
+                " The fee is paid." if f.get("state") == "paid" else " The studio waived the fee." if f.get("state") == "waived" else ""))
             self.draw_room()
             return
         if d.get("past"):
@@ -146,10 +168,11 @@ class ClassPage(ClassPageTemplate):
         left, low = hb.spots(c)
         hb.text(dn["left"], left)
         dn["left"].className = "hb-left" + (" low" if low else "")
-        show_mats = not full and bool(d.get("room")) and not ws
+        show_mats = not full and bool(d.get("room")) and not ws and c.get("online") != "only"
         self.pick_hint.visible = show_mats
         self.draw_room(selected=self.spot if show_mats else None, pick=self.pick_spot if show_mats else None)
-        self.wl_field.visible = full
+        self.wl_field.visible = self.wlask_field.visible = full
+        hb.text(dn["wlask_note"], hb.ASK_NOTE[bool(self.wlask_box.selected_value)])
         self.weekly_button.visible = not ws and not full
         passes = d.get("passes") or []
         self.passes_panel.visible = bool(me and passes and not ws)
@@ -164,7 +187,7 @@ class ClassPage(ClassPageTemplate):
         self.book_button.text = ("Join the waitlist" + (" (%d waiting)" % c["waiting"] if c.get("waiting") else "")) if full else (
             "Book mat " + self.spot if self.spot else "Book")
         self.book_button.role = ["btn", "btn-lg", "btn-block", "ic-clock"] if full else ["btn", "btn-primary", "btn-lg", "btn-block", "ic-check"]
-        hb.text(dn["free_note"], "Free cancellation until %s hours before class." % s.get("cancel_hours"))
+        hb.text(dn["free_note"], s.get("rule_text") or "Free cancellation until %s hours before class." % s.get("cancel_hours"))
 
     def _in_room(self, spot):
         room = self.d.get("room") or {}
@@ -176,7 +199,7 @@ class ClassPage(ClassPageTemplate):
         d = self.d
         c: dict = d["class"]
         room = d.get("room")
-        self.room_part.visible = bool(room) and not d.get("past")
+        self.room_part.visible = bool(room) and not d.get("past") and c.get("online") != "only"
         if not self.room_part.visible:
             return
         taken = d.get("taken") or []
@@ -281,6 +304,37 @@ class ClassPage(ClassPageTemplate):
         if state.call("waitlist_cutoff", self.d["booking"]["id"], int(self.cutoff_box.selected_value or 0)):
             state.toast("Saved.", "ok")
         self.load()
+
+    @handle("wlask_box", "change")
+    def wlask_box_change(self, **event_args):
+        state.store_set("wl-ask", bool(self.wlask_box.selected_value))
+        hb.text(self.dom_nodes["wlask_note"], hb.ASK_NOTE[bool(self.wlask_box.selected_value)])
+
+    @handle("ask_box", "change")
+    def ask_box_change(self, **event_args):
+        if state.call("waitlist_ask", self.d["booking"]["id"], bool(self.ask_box.selected_value)):
+            state.toast("Saved.", "ok")
+        self.load()
+
+    @handle("take_button", "click")
+    def take_button_click(self, **event_args):
+        self._answer(True)
+
+    @handle("pass_button", "click")
+    def pass_button_click(self, **event_args):
+        self._answer(False)
+
+    def _answer(self, take):
+        self.take_button.enabled = self.pass_button.enabled = False
+        try:
+            hb.offer(self.d["booking"], take)
+        finally:
+            self.take_button.enabled = self.pass_button.enabled = True
+        self.load()  # also when it was too late: the page shows how it stands now
+
+    @handle("join_button", "click")
+    def join_button_click(self, **event_args):
+        hb.join_online(self.d["class"])
 
     @handle("weekly_button", "click")
     def weekly_button_click(self, **event_args):

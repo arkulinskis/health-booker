@@ -15,7 +15,7 @@ class ProductCard(ProductCardTemplate):
         hb.text(d["name"], p["name"])
         hb.text(d["price"], hb.money(p.get("price")))
         what = "Unlimited classes" if p.get("credits") is None else hb.plural(p["credits"], "class", "classes")
-        hb.text(d["what"], "%s · valid %s" % (what, hb.plural(p.get("days") or 30, "day")))
+        hb.text(d["what"], "%s · %s %s" % (what, "renews every" if p.get("renews") else "valid", hb.plural(p.get("days") or 30, "day")))
         hb.text(d["about"], p.get("about") or "")
         self.get_button.visible = bool(p.get("eligible"))
         self.only_new.visible = not p.get("eligible")
