@@ -9,6 +9,7 @@ from anvil.tables import app_tables
 
 from . import common as C
 from . import AdminAccess
+from . import Model as Mo
 
 ADMIN_EMAILS = AdminAccess.ADMIN_EMAILS  # from the App Secret `admin_emails`
 
@@ -53,6 +54,7 @@ def get_me():
     if changes:
         user.update(**changes)
     _claim_invites(user)
+    Mo.settle_due()  # nothing runs in the background: waitlist offers that ran out are decided when somebody opens the app
     return me_dict(user)
 
 

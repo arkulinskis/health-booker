@@ -8,9 +8,11 @@ Rules every callable follows:
 """
 import datetime as dt
 import re
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 import anvil.server
 import anvil.users
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 
@@ -83,6 +85,8 @@ def row_by_id(table, row_id):
         return None
     try:
         return table.get_by_id(row_id)
+    except tables.TransactionConflict:
+        raise  # two people saving at once: the transaction must run again, not act as if the row were gone
     except Exception:
         return None
 
@@ -182,8 +186,13 @@ def rid(row):
     return row.get_id() if row is not None else None
 
 
+def public_name(user):
+    """The name other students may see: only the one a person typed, never one made from their email address."""
+    return (user["display_name"] or "A student") if user is not None else "A student"
+
+
 def first_name(user):
-    return name_of(user).split(" ")[0]
+    return public_name(user).split(" ")[0] if (user is not None and user["display_name"]) else "A student"
 
 
 def notify(user, studio, kind, title, body="", link=""):
@@ -192,3 +201,19 @@ def notify(user, studio, kind, title, body="", link=""):
     app_tables.notices.add_row(user=user, studio=studio, kind=kind, title=text(title, 140),
                                body=text(body, 600, multiline=True), link=link or "", created=now(),
                                read=False, is_demo=bool(user["is_demo"]))
+
+
+# ----------------------------------------------------------------------------------------------- money, in whole cents
+
+def cents(value):
+    """12.5 -> 1250. Money is added up in whole cents, so a total is never a hair off."""
+    try:
+        return int((Decimal(str(value or 0)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError):
+        return 0
+
+
+def dollars(c):
+    """1250 -> 12.5, 1200 -> 12 (what the pages show)."""
+    c = int(c or 0)
+    return c // 100 if c % 100 == 0 else c / 100.0

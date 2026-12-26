@@ -1,7 +1,7 @@
 """Students: book, waitlist, cancel, buy passes, sign waivers, the practice journal, reviews, inbox, friend passes.
 
-Payments: ArviBook doesn't take card payments yet. A pass bought online is "pay at the studio"
-(paid=False) and the front desk marks it paid; free offers are paid at once.
+Payments: a pass chosen here is "pay at the studio" (paid=False) and the front desk marks it paid; free offers are
+paid at once. Paying by card is Cards.py: that money goes straight to the studio's own Stripe account.
 """
 import datetime as dt
 import hashlib
@@ -25,8 +25,10 @@ def _own_booking(booking_id, me):
 
 
 @tables.in_transaction
-def _book(me, c, p, spot):
-    """Returns (booking, None) or (None, error). Inside a transaction so two people can't take the last mat."""
+def _book(me, c, p, spot, ask=False):
+    """Returns (booking, None) or (None, error). Inside a transaction so two people can't take the last mat.
+    ask: if the class is full, hold a free mat for this person and ask, instead of moving them in at once."""
+    Mo.settle(c)
     for b in app_tables.bookings.search(klass=c, user=me):
         if b["status"] in Mo.ACTIVE:
             return b, None
@@ -50,6 +52,10 @@ def _book(me, c, p, spot):
         b = app_tables.bookings.add_row(klass=c, user=me, studio=c["studio"], pass_used=p, start=c["start"], spot=spot or None,
                                         status="booked", wl_at=None, first_visit=first, grace=False, forgiven=False,
                                         reviewed=False, created=now, updated=now, is_demo=False)
+    if Mo.has_col("bookings", "terms"):
+        b["terms"] = Mo.rule(c["studio"])  # frozen: a later change of the studio's rule never touches this booking
+    if b["status"] == "waitlist" and ask and Mo.has_col("bookings", "wl_ask"):
+        b["wl_ask"] = True
     Mo.recount(c)
     return b, None
 
@@ -95,8 +101,9 @@ def change_mat(booking_id, spot):
 
 
 @anvil.server.callable(require_user=True)
-def book_class(class_id, pass_id=None, spot=None, wl_hours=0):
-    """Book a mat, or join the waitlist when the class is full (wl_hours: the student's own cut-off)."""
+def book_class(class_id, pass_id=None, spot=None, wl_hours=0, wl_ask=False):
+    """Book a mat, or join the waitlist when the class is full (wl_hours: the student's own cut-off;
+    wl_ask: hold a free mat for me for 20 minutes and ask, instead of moving me in)."""
     me = C.require_user()
     c = C.row_by_id(app_tables.classes, class_id)
     if c is None or c["status"] != "scheduled" or not Mo.visible(c["studio"], me):
@@ -120,7 +127,9 @@ def book_class(class_id, pass_id=None, spot=None, wl_hours=0):
             return dict(C.fail("You need a pass for %s first." % s["name"]), need="pass", products=Mo.shop(me, s))
         p = usable[0]
     spot = C.text(spot, 4).upper() or None
-    b, err = _book(me, c, p, spot)
+    if Mo.flag(c, "online", "") == "only":
+        spot = None
+    b, err = _book(me, c, p, spot, bool(wl_ask))
     if err:
         return C.fail(err)
     if b["status"] == "waitlist" and wl_hours in Mo.WL_CHOICES and wl_hours and not Mo.set_wl_hours(b, wl_hours):
@@ -139,7 +148,70 @@ def waitlist_cutoff(booking_id, hours):
         return C.fail("Choose one of the times in the list.")
     if not Mo.set_wl_hours(b, hours):
         return C.fail("The cut-off can't be saved yet. Leave the waitlist if you can't make a late move.")
-    Mo.promote(b["klass"])  # a longer window can open a mat that is free right now
+    Mo.promote_now(b["klass"])  # a longer window can open a mat that is free right now
+    return C.ok(booking=Mo.booking_dict(b))
+
+
+@tables.in_transaction
+def _take(b):
+    """The mat held for this person (or any mat that is free right now) becomes theirs."""
+    c = b["klass"]
+    Mo.settle(c)
+    if b["status"] == "booked":
+        return None
+    if b["status"] != "waitlist":
+        return "You're not on this waitlist any more."
+    if c["status"] != "scheduled" or C.aware(c["start"]) < C.now():
+        return "This class isn't open any more."
+    held = Mo.offered(b)
+    booked, _ = Mo.recount(c)
+    if not held and booked >= (c["capacity"] or 0):
+        return "The 20 minutes ran out and the mat went to the next person. You're still on the waitlist."
+    p = Mo._pass_for(b, c)
+    if p is None:
+        return "Your pass for this class has run out. Get a pass first, then take the mat."
+    late = Mo.flag(b, "offer_late")
+    Mo._move_in(b, c, p, chosen=True)
+    if late is not None:
+        b["offer_late"] = None
+        Mo.refilled(late)
+    Mo.recount(c)
+    return None
+
+
+@tables.in_transaction
+def _pass_on(b):
+    c = b["klass"]
+    if not Mo.offered(b):
+        return "That offer is over already."
+    late = b["offer_late"]
+    b.update(offer_until=None, offer_late=None, offers=(b["offers"] or 0) + 1, wl_at=C.now(), updated=C.now())
+    Mo.promote(c, [late] if late is not None else [], fresh=False)
+    Mo.recount(c)
+    return None
+
+
+@anvil.server.callable(require_user=True)
+def offer_answer(booking_id, take):
+    """The answer to "a mat is free, it's held for you for 20 minutes": take it, or pass it on."""
+    me = C.require_user()
+    b = _own_booking(booking_id, me)
+    if b is None:
+        return C.fail("That booking isn't yours.")
+    err = _take(b) if take else _pass_on(b)
+    return C.fail(err) if err else C.ok(booking=Mo.booking_dict(b))
+
+
+@anvil.server.callable(require_user=True)
+def waitlist_ask(booking_id, ask):
+    """Change your mind about how a free mat reaches you: ask me first (20 minutes), or just move me in."""
+    me = C.require_user()
+    b = _own_booking(booking_id, me)
+    if b is None or b["status"] != "waitlist":
+        return C.fail("You're not on this waitlist any more.")
+    if not Mo.has_col("bookings", "wl_ask"):
+        return C.fail("This choice can't be saved yet.")
+    b["wl_ask"] = bool(ask)
     return C.ok(booking=Mo.booking_dict(b))
 
 
@@ -161,54 +233,92 @@ def cancel_booking(booking_id):
     b = _own_booking(booking_id, me)
     if b is None:
         return C.fail("That booking isn't yours.")
+    result, err = _cancel(b)
+    return C.fail(err) if err else C.ok(result=result, fee=Mo.flag(b, "fee", 0) if result == "late" and Mo.flag(b, "fee_state") else 0)
+
+
+@tables.in_transaction
+def _cancel(b):
+    """(result, error). Inside a transaction, so two taps (or two phones) can't give the credit back twice."""
     c = b["klass"]
+    now = C.now()
     if b["status"] == "waitlist":
-        b.update(status="cancelled", updated=C.now())
+        lates = [b["offer_late"]] if Mo.flag(b, "offer_late") is not None else []
+        held = Mo.offered(b)
+        b.update(status="cancelled", updated=now)
+        if held:
+            b.update(offer_until=None, offer_late=None)
+            Mo.promote(c, lates, fresh=False)
         Mo.recount(c)
-        return C.ok(result="left_waitlist")
+        return "left_waitlist", None
     if b["status"] != "booked":
-        return C.fail("This booking can't be cancelled any more.")
+        return None, "This booking can't be cancelled any more."
     start = C.aware(c["start"])
-    if start < C.now():
-        return C.fail("Class has started. Talk to the front desk.")
-    cutoff = start - dt.timedelta(hours=Mo.cancel_hours(c["studio"]))
-    if C.now() <= cutoff or b["grace"]:
+    if start < now:
+        return None, "Class has started. Talk to the front desk."
+    Mo.settle(c)
+    terms = Mo.terms_of(b)
+    if now <= start - dt.timedelta(hours=terms["hours"]) or b["grace"]:
         Mo.refund(b["pass_used"])
-        b.update(status="cancelled", updated=C.now())
+        b.update(status="cancelled", updated=now)
         Mo.promote(c)
-        return C.ok(result="refunded")
-    b.update(status="late", updated=C.now())
-    promoted = Mo.promote(c)
-    if promoted and Mo.refill_free(c["studio"]):
-        # Refilled = free: the studio lost nothing, so the late cancel costs nothing.
-        Mo.refund(b["pass_used"])
-        b.update(status="cancelled", updated=C.now())
-        return C.ok(result="refilled")
-    return C.ok(result="late")
+        return "refunded", None
+    b.update(status="late", updated=now)
+    if terms["late_fee"] and Mo.has_col("bookings", "fee_state"):
+        b.update(fee=terms["late_fee"], fee_kind="late", fee_state="owed")
+    moved = Mo.promote(c, [b] if terms["refill_free"] else [])
+    if moved and b["status"] == "cancelled":  # somebody took the mat at once: free after all
+        return "refilled", None
+    return "late", None
 
 
-@anvil.server.callable(require_user=True)
-def buy_product(product_id):
-    me = C.require_user()
+def for_sale(me, product_id, slug=None):
+    """What a shop id means right now: (item, None) or (None, why not). One place for the desk way and the card way.
+    item: studio, name, kind, credits, days, price, product, neighbour, renews."""
+    if isinstance(product_id, str) and product_id.startswith("nb:"):
+        s = Mo.studio_by_slug(slug)
+        n = next((x for x in Mo.nb_for_sale(s) if x.get_id() == product_id[3:]), None)
+        if n is None or not Mo.visible(s, me):
+            return None, "That neighbour pass isn't for sale any more."
+        return {"studio": s, "name": n["name"], "kind": "neighbour", "credits": int(n["credits"]), "days": int(n["days"]),
+                "price": n["price"] or 0, "product": None, "neighbour": n, "renews": False}, None
     p = C.row_by_id(app_tables.products, product_id)
     if p is None or p["active"] is False or p["kind"] not in Mo.PRODUCT_KINDS:
-        return C.fail("That option isn't for sale any more.")
+        return None, "That option isn't for sale any more."
     s = p["studio"]
     if not Mo.visible(s, me):
-        return C.fail("This studio isn't taking bookings yet.")
+        return None, "This studio isn't taking bookings yet."
     if p["intro_only"]:
         had_intro = any(x["kind"] == "intro" for x in app_tables.passes.search(user=me, studio=s))
         if had_intro or Mo.has_visited(me, s):
-            return C.fail("Intro offers are for your first visit to %s." % s["name"])
+            return None, "Intro offers are for your first visit to %s." % s["name"]
+    return {"studio": s, "name": p["name"], "kind": p["kind"], "credits": p["credits"], "days": int(p["days"] or 30),
+            "price": p["price"] or 0, "product": p, "neighbour": None, "renews": bool(Mo.flag(p, "renews")) and p["kind"] == "unlimited"}, None
+
+
+def make_pass(user, item, paid, method, source="buy", expires=None):
+    """A pass in someone's wallet."""
+    now = C.now()
+    row = app_tables.passes.add_row(user=user, studio=item["studio"], product=item["product"], name=item["name"], kind=item["kind"],
+                                    credits_total=item["credits"], credits_left=item["credits"], starts=now,
+                                    expires=expires or now + dt.timedelta(days=item["days"]), paused_until=None, paid=paid,
+                                    pay_method=method, price=item["price"], source=source, created=now, is_demo=False)
+    if item["neighbour"] is not None:
+        row["neighbour"] = item["neighbour"]
+    return row
+
+
+@anvil.server.callable(require_user=True)
+def buy_product(product_id, slug=None):
+    """Take a pass now and pay at the studio: the desk marks it paid."""
+    me = C.require_user()
+    item, err = for_sale(me, product_id, slug)
+    if err:
+        return C.fail(err)
     if C.rate_limited("buy", 12, 3600):
         return C.fail("That's a lot of purchases in an hour. Please try again later.")
-    now = C.now()
-    price = p["price"] or 0
-    row = app_tables.passes.add_row(user=me, studio=s, product=p, name=p["name"], kind=p["kind"], credits_total=p["credits"],
-                                    credits_left=p["credits"], starts=now, expires=now + dt.timedelta(days=p["days"] or 30),
-                                    paused_until=None, paid=price == 0, pay_method="free" if price == 0 else "",
-                                    price=price, source="buy", created=now, is_demo=False)
-    return C.ok(pass_=Mo.pass_dict(row))
+    free = not item["price"]
+    return C.ok(pass_=Mo.pass_dict(make_pass(me, item, free, "free" if free else "")))
 
 
 @anvil.server.callable(require_user=True)
@@ -234,6 +344,9 @@ def sign_waiver(slug, signature, emergency="", health="", share=False):
 def my_practice():
     """Everything the Practice page needs: upcoming, history (for the journal and stats), wallet, follows."""
     me = C.require_user()
+    Mo.settle_due()
+    from . import Cards, ImportData
+    Cards.refresh_mine(me)
     staff, studios, rooms = (C.by_id(app_tables.staff.search()), C.by_id(app_tables.studios.search()),
                              C.by_id(app_tables.rooms.search()))
     now = C.now()
@@ -253,7 +366,7 @@ def my_practice():
             late.append(d)
     upcoming.sort(key=lambda d: d["class"]["start"])
     history.sort(key=lambda d: d["class"]["start"], reverse=True)
-    passes = [Mo.pass_dict(p) for p in app_tables.passes.search(user=me)]
+    passes = [dict(Mo.pass_dict(p), can_card=Cards.can_pay(p)) for p in app_tables.passes.search(user=me)]
     passes.sort(key=lambda p: (p["state"] != "active", p["expires"] or ""))
     follows = []
     for f in app_tables.follows.search(user=me):
@@ -274,7 +387,7 @@ def my_practice():
         d["can_ask"] = not d["kindness"] and (C.parse_iso(d["class"]["start"]) or now) >= now - dt.timedelta(days=KIND_DAYS)
     from . import Weekly
     nxt = [d for d in upcoming if d["status"] == "booked"][:1]
-    return {"usuals": Weekly.usuals(me, rows), "next_room": _next_room(nxt[0]["class"]["id"]) if nxt else None,
+    return {"brought": ImportData.waiting_for(me), "usuals": Weekly.usuals(me, rows), "next_room": _next_room(nxt[0]["class"]["id"]) if nxt else None,
             "upcoming": upcoming, "history": history[:200], "late": late[:20], "passes": passes, "follows": follows,
             "friend_passes": sent, "moods": {str(k): v for k, v in MOODS.items()}}  # Anvil can only send string keys
 
@@ -297,6 +410,8 @@ def pause_pass(pass_id, weeks):
         return C.fail("That pass isn't yours.")
     if p["kind"] != "unlimited":
         return C.fail("Only memberships can be paused.")
+    if Mo.flag(p, "renews"):
+        return C.fail("A membership that renews by card can't be paused here. Ask the studio.")
     if p["paused_until"] is not None:
         return C.fail("This membership has been paused already. Ask the studio for another pause.")
     if Mo.pass_state(p) != "active":
@@ -376,6 +491,7 @@ def inbox():
 @anvil.server.callable(require_user=True)
 def inbox_count():
     me = C.require_user()
+    Mo.settle_due()
     return len(app_tables.notices.search(user=me, read=False))
 
 

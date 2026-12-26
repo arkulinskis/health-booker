@@ -6,10 +6,12 @@ Every callable starts with _studio_for(slug) / _class_for(id), which checks the 
 """
 import csv
 import datetime as dt
+from decimal import Decimal, ROUND_HALF_UP
 import io
 import zoneinfo
 
 import anvil.server
+import anvil.tables as tables
 from anvil.tables import app_tables
 import anvil.tables.query as q
 
@@ -72,6 +74,7 @@ def manage_day(slug, start_iso=None, end_iso=None):
     """The Today board: classes in the range with fill + rosters' first names, money and to-dos."""
     me = C.require_user()
     s = _studio_for(slug, me)
+    Mo.settle_due()
     start, end = _range(start_iso, end_iso)
     staff, studios, rooms = _caches()
     classes = sorted(app_tables.classes.search(studio=s, start=q.between(start, end)), key=lambda c: C.aware(c["start"]))
@@ -83,10 +86,10 @@ def manage_day(slug, start_iso=None, end_iso=None):
         d["first_timers"] = len([b for b in bs if b["first_visit"]])
         out.append(d)
     sold = [p for p in app_tables.passes.search(studio=s, created=q.between(start, end))]
-    unpaid = [p for p in app_tables.passes.search(studio=s, paid=False) if p["kind"] != "friend"]
+    unpaid = [p for p in app_tables.passes.search(studio=s, paid=False) if p["kind"] != "friend" and p["pay_method"] != "refunded"]
     subs = [x for x in app_tables.subs.search(studio=s, status="open") if x["klass"] and C.aware(x["klass"]["start"]) > C.now()]
     asks = sorted([r for r in Mo.kindness_rows(studio=s, status="ask")], key=lambda r: C.aware(r["created"]))
-    return {"studio": _studio_full(s), "classes": out, "kindness": [_kindness_dict(r) for r in asks[:30]],
+    return {"studio": _studio_full(s), "classes": out, "kindness": [_kindness_dict(r) for r in asks[:30]], "fees": fees_owed(s),
             "sold": {"count": len(sold), "total": sum(p["price"] or 0 for p in sold)},
             "unpaid": [_pass_row(p) for p in sorted(unpaid, key=lambda p: C.aware(p["created"]), reverse=True)[:30]],
             "open_subs": [_sub(x, staff) for x in subs],
@@ -94,10 +97,19 @@ def manage_day(slug, start_iso=None, end_iso=None):
             "visits": sum(d["booked"] for d in out), "capacity": sum(d["capacity"] for d in out if d["status"] == "scheduled")}
 
 
+def fees_owed(s):
+    """Late-cancel and no-show fees nobody has paid or waived yet."""
+    if not Mo.has_col("bookings", "fee_state"):
+        return []
+    rows = sorted(app_tables.bookings.search(studio=s, fee_state="owed"), key=lambda b: C.aware(b["start"]), reverse=True)
+    return [{"id": b.get_id(), "who": C.name_of(b["user"]), "title": b["klass"]["title"] if b["klass"] else "", "start": C.iso(b["start"]),
+             "amount": b["fee"] or 0, "kind": b["fee_kind"] or "late"} for b in rows[:60]]
+
+
 def _studio_full(s):
     d = Mo.studio_card(s)
     from .Studios import DEFAULT_WAIVER
-    d.update(about=s["about"] or "", cancel_hours=Mo.cancel_hours(s), refill_free=Mo.refill_free(s), waiver_text=s["waiver_text"] or DEFAULT_WAIVER)
+    d.update(about=s["about"] or "", cancel_hours=Mo.cancel_hours(s), refill_free=Mo.refill_free(s), rule=Mo.rule(s), rule_text=Mo.rule_text(Mo.rule(s)), waiver_text=s["waiver_text"] or DEFAULT_WAIVER)
     return d
 
 
@@ -128,8 +140,8 @@ def manage_schedule(slug, start_iso=None, days=7):
     staff, studios, rooms = _caches()
     classes = sorted(app_tables.classes.search(studio=s, start=q.between(start, end)), key=lambda c: C.aware(c["start"]))
     team = [Mo.staff_dict(t) for t in app_tables.staff.search(studio=s) if t["active"] is not False and t["teaches"]]
-    return {"classes": [Mo.class_dict(c, staff, studios, rooms) for c in classes], "teachers": team,
-            "rooms": [_room(r) for r in app_tables.rooms.search(studio=s)], "styles": Mo.STYLES, "tags": Mo.TAGS,
+    return {"classes": [dict(Mo.class_dict(c, staff, studios, rooms), online_link=Mo.flag(c, "online_link", "")) for c in classes], "teachers": team,
+            "rooms": [_room(r) for r in app_tables.rooms.search(studio=s)], "styles": Mo.STYLES, "tags": Mo.TAGS, "suits": [list(x) for x in Mo.SUITS],
             "levels": Mo.LEVELS}
 
 
@@ -166,9 +178,18 @@ def _class_values(s, data):
     cap_room = (room["rows"] or 0) * (room["cols"] or 0) - len(room["blocked"] or [])
     style = data.get("style") if data.get("style") in Mo.STYLES else "Hatha"
     kind = "workshop" if data.get("kind") == "workshop" else "class"
-    return dict(title=title, style=style, level=data.get("level") if data.get("level") in Mo.LEVELS else "all",
+    from .Online import clean_link
+    link, err = clean_link(data.get("online_link"))
+    if err:
+        return None, err
+    extra = {}
+    if Mo.has_col("classes", "online_link"):
+        extra = {"online_link": link, "online": (data.get("online") if data.get("online") in ("both", "only") else "both") if link else ""}
+    elif link:
+        return None, "Video links can't be saved yet."
+    return dict(extra, title=title, style=style, level=data.get("level") if data.get("level") in Mo.LEVELS else "all",
                 intensity=int(C.num(data.get("intensity"), 2, 1, 5)), heated=bool(data.get("heated")),
-                tags=[t for t in C.str_list(data.get("tags")) if t in Mo.TAGS],
+                tags=[t for t in [Mo.OLD_TAGS.get(x, x) for x in C.str_list(data.get("tags"), 20)] if t in Mo.TAGS],
                 about=C.text(data.get("about"), 800, multiline=True), teacher=teacher, room=room, start=start,
                 minutes=int(C.num(data.get("minutes"), 60, 15, 300)),
                 capacity=int(C.num(data.get("capacity"), cap_room, 1, max(1, cap_room))),
@@ -205,7 +226,7 @@ def save_class(slug, data):
             for b in app_tables.bookings.search(klass=x):
                 if b["start"] != v["start"]:
                     b["start"] = v["start"]
-            Mo.promote(x)
+            Mo.promote_now(x)
         return C.ok(count=len(targets))
     weeks = int(C.num(data.get("repeat_weeks"), 1, 1, 12))
     series = "s%d" % int(C.now().timestamp() * 1000)
@@ -226,19 +247,29 @@ def cancel_class(class_id, note=""):
         return C.fail("That class doesn't exist.")
     if c["status"] == "cancelled":
         return C.ok(notified=0)
-    note = C.text(note, 300) or "Sorry for the change of plans."
+    return C.ok(notified=_cancel_class(c, C.text(note, 300) or "Sorry for the change of plans."))
+
+
+@tables.in_transaction
+def _cancel_class(c, note):
+    if c["status"] == "cancelled":
+        return 0
     c.update(status="cancelled", cancel_note=note)
     n = 0
     for b in app_tables.bookings.search(klass=c):
         if b["status"] in ("booked", "waitlist", "late"):
             if b["status"] in ("booked", "late"):
                 Mo.refund(b["pass_used"])
+            if Mo.flag(b, "fee_state") == "owed":
+                b.update(fee=0, fee_state=None)  # no class, no fee
+            if Mo.flag(b, "offer_until") is not None:
+                b.update(offer_until=None, offer_late=None)
             b.update(status="cancelled", updated=C.now())
             C.notify(b["user"], c["studio"], "cancelled", "Cancelled: %s" % c["title"],
                      "%s Your credit is back in your wallet." % note, "#practice")
             n += 1
     Mo.recount(c)
-    return C.ok(notified=n)
+    return n
 
 
 @anvil.server.callable(require_user=True)
@@ -262,6 +293,7 @@ def roster(class_id):
     if c is None:
         return C.fail("That class doesn't exist.")
     s = c["studio"]
+    Mo.settle_due()
     manage = Mo.can_manage(s, me)
     people = []
     for b in app_tables.bookings.search(klass=c):
@@ -274,13 +306,15 @@ def roster(class_id):
         people.append({"id": b.get_id(), "name": C.name_of(u) if u else (b["walkin_name"] or "Walk-in"),
                        "status": b["status"], "spot": b["spot"] or "", "first_visit": bool(b["first_visit"]),
                        "visits": n_visits, "pass": p["name"] if p else "", "unpaid": bool(p and not p["paid"]),
-                       "pass_id": C.rid(p) if manage else None, "grace": bool(b["grace"]),
+                       "pass_id": C.rid(p) if manage and p is not None and p["studio"] == s else None, "grace": bool(b["grace"]),
+                       "from_studio": p["studio"]["name"] if p is not None and p["studio"] is not None and p["studio"] != s else "",
+                       "fee": Mo.fee_of(b) if manage else None, "offer_until": C.iso(Mo.offered(b)),
                        "health": (w["health"] or "") if (w and w["share"]) else "", "waiver": bool(w) or u is None,
                        "wl_at": C.iso(b["wl_at"]), "milestone": n_visits in (10, 25, 50, 100)})
     order = {"checked_in": 0, "booked": 0, "no_show": 1, "late": 2, "waitlist": 3}
     people.sort(key=lambda x: (order.get(x["status"], 4), x["wl_at"] or "", x["name"]))
     room = c["room"]
-    return {"class": Mo.class_dict(c), "people": people, "can_manage": manage,
+    return {"class": dict(Mo.class_dict(c), online_link=Mo.flag(c, "online_link", "")), "people": people, "can_manage": manage,
             "room": {"rows": room["rows"], "cols": room["cols"], "blocked": room["blocked"] or []} if room is not None else None}
 
 
@@ -296,28 +330,55 @@ def set_attendance(booking_id, status):
     if b["status"] not in ("checked_in", "booked", "no_show"):
         return C.fail("Only people with a mat can be checked in.")
     b.update(status=status, updated=C.now())
+    if Mo.has_col("bookings", "fee_state"):
+        if status == "no_show" and not b["fee_state"] and Mo.terms_of(b)["noshow_fee"] and b["user"] is not None:
+            b.update(fee=Mo.terms_of(b)["noshow_fee"], fee_kind="no_show", fee_state="owed")
+        elif status != "no_show" and b["fee_state"] == "owed" and b["fee_kind"] == "no_show":
+            b.update(fee=0, fee_kind=None, fee_state=None)
     Mo.recount(b["klass"])
     return C.ok(status=status)
 
 
 @anvil.server.callable(require_user=True)
-def forgive(booking_id):
-    """Late cancel or no-show: give the credit back. Kindness keeps students."""
+def fee_paid(booking_id, method="card"):
+    """The desk took the fee. ArviBook never charges one by itself."""
     me = C.require_user()
     b = C.row_by_id(app_tables.bookings, booking_id)
     if b is None:
         return C.fail("That booking doesn't exist.")
     _class_for(b["klass"].get_id(), me)
+    if Mo.flag(b, "fee_state") != "owed":
+        return C.fail("There's no open fee on this booking.")
+    b.update(fee_state="paid", waived={"method": method if method in ("card", "cash", "e-transfer") else "card", "by": C.name_of(me), "at": C.iso(C.now())}, updated=C.now())
+    return C.ok(fee=Mo.fee_of(b))
+
+
+@anvil.server.callable(require_user=True)
+def forgive(booking_id, reason=""):
+    """Late cancel or no-show: waive it, with a reason for the team. The credit comes back and an open fee goes away."""
+    me = C.require_user()
+    b = C.row_by_id(app_tables.bookings, booking_id)
+    if b is None:
+        return C.fail("That booking doesn't exist.")
+    _class_for(b["klass"].get_id(), me)
+    reason = C.text(reason, 200)
+    if b["status"] in ("late", "no_show") and len(reason) < 3:
+        return C.fail("Say why in a few words. Only your team sees it.")
+    return C.ok() if _forgive_row(b, "", reason, C.name_of(me)) else C.fail("Only late cancels and no-shows can be forgiven, once.")
+
+
+@tables.in_transaction
+def _forgive_row(b, reply="", reason="", by=""):
+    """Give the credit back for a late cancel / no-show, drop an open fee, close any open kindness request, tell the
+    student. False if it was done already (two people at the desk)."""
     if b["status"] not in ("late", "no_show"):
-        return C.fail("Only late cancels and no-shows can be forgiven.")
-    _forgive_row(b)
-    return C.ok()
-
-
-def _forgive_row(b, reply=""):
-    """Give the credit back for a late cancel / no-show, close any open kindness request for it, tell the student."""
+        return False
     Mo.refund(b["pass_used"])
     b.update(status="cancelled", forgiven=True, updated=C.now())
+    if Mo.has_col("bookings", "waived"):
+        b["waived"] = {"reason": reason, "by": by, "at": C.iso(C.now()), "fee": b["fee"] or 0}
+        if b["fee_state"] == "owed":
+            b["fee_state"] = "waived"
     Mo.recount(b["klass"])
     for r in Mo.kindness_rows(booking=b):
         if r["status"] == "ask":
@@ -325,6 +386,7 @@ def _forgive_row(b, reply=""):
     C.notify(b["user"], b["studio"], "forgiven", "Your credit is back",
              "%s gave you back the credit for %s. No worries, life happens." % (b["studio"]["name"], b["klass"]["title"]) +
              (' "%s"' % reply if reply else ""), "#practice/wallet")
+    return True
 
 
 def _kindness_dict(r):
@@ -351,7 +413,7 @@ def kindness_decide(request_id, forgive_it, reply=""):
     reply = C.text(reply, 300, multiline=True)
     b = r["booking"]
     if forgive_it and b is not None and b["status"] in ("late", "no_show"):
-        _forgive_row(b, reply)
+        _forgive_row(b, reply, "Asked: %s" % (r["reason"] or "Other"), C.name_of(me))
         return C.ok(status="forgiven")
     r.update(status="kept", reply=reply, decided=C.now())
     k = b["klass"] if b is not None else None
@@ -408,7 +470,13 @@ def mark_paid(pass_id, method="card"):
     if p is None:
         return C.fail("That pass doesn't exist.")
     _studio_for(p["studio"]["slug"], me)
+    if p["paid"] or p["pay_method"] == "refunded":
+        return C.fail("This pass was refunded." if not p["paid"] else "This pass is paid already.")
     method = method if method in ("card", "cash", "e-transfer", "comp") else "card"
+    from . import Cards
+    Cards.close_open(p)
+    if p["paid"]:
+        return C.fail("The student just paid this online.")
     p.update(paid=True, pay_method=method)
     return C.ok()
 
@@ -445,6 +513,8 @@ def save_product(slug, data):
     vals: dict = dict(name=name, kind=kind, credits=credits, days=int(C.num(data.get("days"), 30, 1, 730)),
                 price=C.num(data.get("price"), 0, 0, 10000), intro_only=bool(data.get("intro_only")) or kind == "intro",
                 about=C.text(data.get("about"), 200), active=data.get("active") is not False)
+    if Mo.has_col("products", "renews"):
+        vals["renews"] = bool(data.get("renews")) and kind == "unlimited"
     if data.get("id"):
         p = C.row_by_id(app_tables.products, data["id"])
         if p is None or p["studio"] != s:
@@ -503,7 +573,7 @@ def _client_rows(s):
             tags.append("intro")
         if active and d["upcoming"] == 0 and (d["last"] is None or d["last"] < now - dt.timedelta(days=14)):
             tags.append("drifting")
-        if any(not p["paid"] for p in passes if p["kind"] != "friend"):
+        if any(not p["paid"] for p in passes if p["kind"] != "friend" and p["pay_method"] != "refunded"):
             tags.append("unpaid")
         expiring = [p for p in active if p["expires"] and C.aware(p["expires"]) < now + dt.timedelta(days=7)]
         if expiring:
@@ -524,7 +594,8 @@ def clients(slug):
     rows = _client_rows(s)
     counts = {t: len([c for c in rows if t in c["tags"]]) for t in ("new", "member", "intro", "drifting", "unpaid", "expiring")}
     counts["all"] = len(rows)
-    return {"clients": rows, "counts": counts}
+    from . import ImportData, WinBack
+    return {"clients": rows, "counts": counts, "stopped": len(WinBack.stopped(s)), "brought": ImportData.count(s)}
 
 
 @anvil.server.callable(require_user=True)
@@ -541,7 +612,8 @@ def client_detail(slug, user_id):
     return {"name": C.name_of(u), "email": u["email"],
             "passes": [_pass_row(p) for p in sorted(app_tables.passes.search(studio=s, user=u), key=lambda p: C.aware(p["created"]), reverse=True)],
             "bookings": [{"id": b.get_id(), "title": b["klass"]["title"] if b["klass"] else "", "start": C.iso(b["start"]),
-                          "status": b["status"], "mood": b["mood"]} for b in bookings[:60]],
+                          "status": b["status"], "mood": b["mood"], "fee": Mo.fee_of(b),
+                          "waived": (Mo.flag(b, "waived", {}) or {}).get("reason", "")} for b in bookings[:60]],
             "waiver": {"signed": C.iso(w["signed"]), "emergency": w["emergency"] or "", "health": (w["health"] or "") if w["share"] else "",
                        "shared": bool(w["share"])} if w else None}
 
@@ -554,6 +626,9 @@ def nudge(slug, user_id, message):
     u = C.row_by_id(app_tables.users, user_id)
     if u is None or not (len(app_tables.bookings.search(studio=s, user=u)) or len(app_tables.passes.search(studio=s, user=u))):
         return C.fail("You can only message your own clients.")
+    from . import Grow
+    if not Grow.allows_invites(u):
+        return C.fail("This person asked studios not to send them invitations.")
     message = C.text(message, 600, multiline=True)
     if len(message) < 5:
         return C.fail("Write a short message (at least 5 characters).")
@@ -565,8 +640,14 @@ def nudge(slug, user_id, message):
 
 # ----------------------------------------------------------------------------------------------- team + pay
 
-def pay_for(st, n):
-    return (st["pay_base"] or 0) + (st["pay_per_head"] or 0) * max(0, n - (st["pay_after"] or 0))
+def pay_cents(st, n, minutes=60):
+    """One class: a fixed amount, plus so much per student above N, plus an hourly rate. In whole cents, so totals add up."""
+    hour = Decimal(str(Mo.flag(st, "pay_hour", 0) or 0)) * 100 * Decimal(int(minutes or 60)) / 60
+    return C.cents(st["pay_base"]) + C.cents(st["pay_per_head"]) * max(0, n - int(st["pay_after"] or 0)) + int(hour.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def pay_for(st, n, minutes=60):
+    return C.dollars(pay_cents(st, n, minutes))
 
 
 def attended(klass):
@@ -590,7 +671,7 @@ def team(slug, start_iso=None, end_iso=None):
         revs = [r["stars"] for r in app_tables.reviews.search(teacher=t) if not r["hidden"]]
         d = Mo.staff_dict(t, private=True)
         d.update(classes=len(mine), heads=sum(heads), avg=round(sum(heads) / len(heads), 1) if heads else 0,
-                 pay=sum(pay_for(t, n) for n in heads), rating=round(sum(revs) / len(revs), 2) if revs else 0,
+                 pay=C.dollars(sum(pay_cents(t, n, c["minutes"]) for c, n in zip(mine, heads))), rating=round(sum(revs) / len(revs), 2) if revs else 0,
                  rating_n=len(revs), subs_covered=len(app_tables.subs.search(filled_by=t)))
         out.append(d)
     subs = sorted(app_tables.subs.search(studio=s), key=lambda x: C.aware(x["created"]), reverse=True)
@@ -608,6 +689,8 @@ def save_staff(slug, data):
                 teaches=bool(data.get("teaches", True)), styles=[x for x in C.str_list(data.get("styles")) if x in Mo.STYLES],
                 pay_base=C.num(data.get("pay_base"), 0, 0, 1000), pay_per_head=C.num(data.get("pay_per_head"), 0, 0, 100),
                 pay_after=int(C.num(data.get("pay_after"), 0, 0, 100)))
+    if Mo.has_col("staff", "pay_hour"):
+        vals["pay_hour"] = C.num(data.get("pay_hour"), 0, 0, 1000)
     if data.get("id"):
         t = C.row_by_id(app_tables.staff, data["id"])
         if t is None or t["studio"] != s:
@@ -687,7 +770,7 @@ def insights(slug, days=28):
     for b in bookings:
         status[b["status"]] = status.get(b["status"], 0) + 1
     came = status.get("checked_in", 0) + status.get("booked", 0)
-    passes = [p for p in app_tables.passes.search(studio=s, created=q.between(start, now))]
+    passes = [p for p in app_tables.passes.search(studio=s, created=q.between(start, now)) if p["pay_method"] != "refunded" and p["source"] != "import"]
     revenue = {}
     for p in passes:
         revenue[p["kind"]] = revenue.get(p["kind"], 0) + (p["price"] or 0)
@@ -695,6 +778,11 @@ def insights(slug, days=28):
     for p in passes:
         k = C.aware(p["created"]).date().isoformat()
         daily[k] = daily.get(k, 0) + (p["price"] or 0)
+    pays = Mo.table("card_payments")
+    for r in (pays.search(studio=s, kind="renewal", created=q.between(start, now)) if pays is not None else []):
+        revenue["unlimited"] = revenue.get("unlimited", 0) + C.dollars(r["cents"])
+        k = C.aware(r["created"]).date().isoformat()
+        daily[k] = daily.get(k, 0) + C.dollars(r["cents"])
     # Intro funnel: intro or friend passes in the window -> came back a 2nd time -> bought a pack or membership.
     intro = [p for p in app_tables.passes.search(studio=s) if p["kind"] in ("intro", "friend") and C.aware(p["created"]) >= now - dt.timedelta(days=max(days, 60))]
     started, second, converted = len(intro), 0, 0
@@ -795,6 +883,8 @@ def save_studio(slug, data):
              accent=data.get("accent") if data.get("accent") in Mo.ACCENTS else s["accent"],
              cancel_hours=int(C.num(data.get("cancel_hours"), 12, 0, 72)),
              waiver_text=C.text(data.get("waiver_text"), 2000, multiline=True) or s["waiver_text"])
+    if isinstance(data.get("rule"), dict) and Mo.has_col("studios", "late_rule"):
+        s["late_rule"] = {k: C.num(data["rule"].get(k), 0, 0, 100) for k in ("late_fee", "noshow_fee")}
     if "refill_free" in data:
         try:  # its own statement: the column may not exist until the Schema Mismatch is accepted
             s["refill_free"] = bool(data.get("refill_free"))

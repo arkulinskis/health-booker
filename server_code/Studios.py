@@ -54,6 +54,7 @@ def discover(start_iso=None, days=7):
     """Classes at live studios from start (default: now) for `days` days, plus the studios and filters."""
     DemoData.ensure_loaded()
     DemoData.top_up()
+    Mo.settle_due()
     me = C.me()
     days = int(C.num(days, 7, 1, 14))
     start = C.parse_iso(start_iso) or C.now()
@@ -69,7 +70,7 @@ def discover(start_iso=None, days=7):
     for card in cards[:24]:  # each studio's next room, drawn on its card (one small search per studio)
         card["next_room"] = _room_soon([c for c in rows if c["studio"]["slug"] == card["slug"]][:12])
     return {"classes": [Mo.class_dict(c, staff, studios, rooms) for c in rows], "studios": cards,
-            "mine": _my_states(me, rows), "follows": _follows(me), "styles": Mo.STYLES, "tags": Mo.TAGS,
+            "mine": _my_states(me, rows), "follows": _follows(me), "styles": Mo.STYLES, "tags": Mo.TAGS, "suits": [list(x) for x in Mo.SUITS],
             "neighbourhoods": sorted(set(s["neighbourhood"] for s in cards if s["neighbourhood"])),
             "from": C.iso(start), "to": C.iso(end)}
 
@@ -92,13 +93,17 @@ def get_studio(slug):
     products = Mo.shop(me, s)
     visited = bool(me and Mo.has_visited(me, s))
     passes = [Mo.pass_dict(p) for p in app_tables.passes.search(user=me, studio=s)] if me else []
-    return {"studio": dict(Mo.studio_card(s, _intro(s)), about=s["about"] or "", cancel_hours=Mo.cancel_hours(s),
+    if me:
+        passes += [Mo.pass_dict(p) for p in app_tables.passes.search(user=me, kind="neighbour")
+                   if p["studio"] != s and Mo.nb_takes(Mo.flag(p, "neighbour"), s)]
+    from . import Cards
+    return {"studio": dict(Mo.studio_card(s, _intro(s)), about=s["about"] or "", cancel_hours=Mo.cancel_hours(s), rule_text=Mo.rule_text(Mo.rule(s)),
                            waiver_text=s["waiver_text"] or DEFAULT_WAIVER),
             "classes": [Mo.class_dict(c, staff, studios, rooms) for c in rows], "teachers": teachers,
             "reviews": [_review(r) for r in reviews[:12]], "products": products,
             "mine": _my_states(me, rows), "follows": _follows(me), "passes": passes,
             "waiver": bool(me and C.waiver(s, me)), "next_room": _room_soon(rows[:12]),
-            "can_manage": Mo.can_manage(s, me), "visited": visited}
+            "can_manage": Mo.can_manage(s, me), "visited": visited, "cards": Cards.offer(s)}
 
 
 def _review(r):
@@ -178,7 +183,9 @@ def get_class(class_id, invite=None):
     if c is None or not Mo.visible(c["studio"], me):
         return C.fail("That class isn't on the schedule any more.")
     s = c["studio"]
+    Mo.settle_due()
     d = Mo.class_dict(c)
+    d["suits"] = [list(x) for x in Mo.SUITS if x[0] in d["tags"]]
     room = c["room"]
     taken = []
     mine = None
@@ -201,7 +208,8 @@ def get_class(class_id, invite=None):
     if booking and mine is not None and mine["status"] == "late":
         asks = Mo.kindness_rows(booking=mine)
         booking["kindness"] = asks[0]["status"] if asks else ""
-    return {"class": d, "teacher": teacher, "reviews": [_review(r) for r in reviews[:4]],
+    from . import Cards
+    return {"class": d, "teacher": teacher, "reviews": [_review(r) for r in reviews[:4]], "cards": Cards.offer(s),
             "room": {"id": room.get_id(), "name": room["name"], "rows": room["rows"], "cols": room["cols"],
                      "blocked": room["blocked"] or []} if room else None,
             "taken": taken, "booking": booking, "passes": passes,
@@ -276,7 +284,7 @@ def create_studio(data):
         waiver_text=DEFAULT_WAIVER, owner=me, rating=0, rating_n=0, created=C.now(), is_demo=False)
     rows, cols = int(C.num(data.get("rows"), 4, 1, 10)), int(C.num(data.get("cols"), 5, 1, 10))
     app_tables.rooms.add_row(studio=s, name=C.text(data.get("room"), 40) or "Main room", rows=rows, cols=cols, blocked=[], is_demo=False)
-    app_tables.staff.add_row(studio=s, user=me, email=me["email"], name=C.name_of(me), bio="", role="owner", teaches=True,
+    app_tables.staff.add_row(studio=s, user=me, email=me["email"], name=me["display_name"] or "The owner", bio="", role="owner", teaches=True,
                              styles=styles, pay_base=0, pay_per_head=0, pay_after=0, active=True, created=C.now(), is_demo=False)
     for (pname, kind, credits, days, price, intro, about, order) in DEFAULT_PRODUCTS:
         app_tables.products.add_row(studio=s, name=pname, kind=kind, credits=credits, days=days, price=price, intro_only=intro,

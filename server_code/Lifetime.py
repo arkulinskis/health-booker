@@ -37,6 +37,7 @@ import urllib.parse
 
 import anvil.server
 import anvil.users
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 
@@ -264,9 +265,11 @@ def _stripe(path, fields=None, method="POST"):
     import anvil.http
     body = urllib.parse.urlencode([(k, v) for k, v in (fields or []) if v not in ("", None)])
     url = API + path + ("?" + body if method == "GET" and body else "")
-    return anvil.http.request(url, method=method, data=None if method == "GET" else body, json=True,
-                              headers={"Authorization": "Bearer " + stripe_key(),
-                                       "Content-Type": "application/x-www-form-urlencoded"})
+    # not json=True: Anvil would then send the form as one JSON string (and call it JSON), which Stripe refuses
+    r = anvil.http.request(url, method=method, data=None if method == "GET" else body,
+                           headers={"Authorization": "Bearer " + stripe_key(),
+                                    "Content-Type": "application/x-www-form-urlencoded"})
+    return json.loads(getattr(r, "get_bytes")().decode("utf-8")) if hasattr(r, "get_bytes") else r
 
 
 def user_ref(user):
@@ -280,6 +283,8 @@ def user_from_ref(ref):
         return None
     try:
         return app_tables.users.get_by_id("[%s,%s]" % m.groups())
+    except tables.TransactionConflict:
+        raise
     except Exception:
         return None
 
@@ -507,6 +512,8 @@ def admin_lifetime_settings(changes):
 def _get(row_id):
     try:
         return app_tables.lifetime_purchases.get_by_id(row_id)
+    except tables.TransactionConflict:
+        raise
     except Exception:
         return None
 

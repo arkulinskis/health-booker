@@ -97,7 +97,7 @@ def checkup(s):
             waits += len([b for b in bs if b["status"] == "waitlist"])
             cap += c["capacity"] or 0
             income += sum(values.get(b["pass_used"].get_id(), 0) for b in bs if b["status"] in Mo.TAKES_MAT and b["pass_used"] is not None)
-            pay += Manage.pay_for(c["teacher"], len(came)) if c["teacher"] is not None else 0
+            pay += Manage.pay_for(c["teacher"], len(came), c["minutes"]) if c["teacher"] is not None else 0
             for b in came:
                 if b["user"] is not None:
                     people[b["user"].get_id()] = people.get(b["user"].get_id(), 0) + 1

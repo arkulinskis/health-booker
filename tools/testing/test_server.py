@@ -257,11 +257,12 @@ assert lb["late_if_cancel"] is True
 assert ok(call("cancel_booking", lb["id"]))["result"] == "late"
 assert T.passes.get_by_id(ana_pack["id"])["credits_left"] == 8, "a late cancel keeps the credit used"
 as_user(theo)
-assert denied("forgive", lb["id"]), "teachers can't forgive; owners and desk can"
+assert denied("forgive", lb["id"], "Kind"), "teachers can't forgive; owners and desk can"
 as_user(maya)
-ok(call("forgive", lb["id"]))
+bad(call("forgive", lb["id"]), "a reason is needed")
+ok(call("forgive", lb["id"], "Sick child"))
 assert T.passes.get_by_id(ana_pack["id"])["credits_left"] == 9
-bad(call("forgive", lb["id"]), "only once")
+bad(call("forgive", lb["id"], "Again"), "only once")
 
 # --- roster, check-in, walk-ins, payments
 as_user(theo)
@@ -374,6 +375,10 @@ bad(call("cover_sub", my["id"]), "you can't cover your own request")
 maya_class = T.classes.search(title="Lunch Flow")[0].get_id()
 bad(call("request_sub", maya_class), "only your own classes")
 as_user(samir)
+assert not any(x["id"] == my["id"] for x in call("teach_home")["open_subs"]), "Samir isn't listed for Vinyasa"
+assert "Vinyasa" in bad(call("cover_sub", my["id"]))["error"]
+for st_ in T.staff.search(user=samir):
+    st_["styles"] = ["Hatha", "Vinyasa"]
 assert any(x["id"] == my["id"] for x in call("teach_home")["open_subs"])
 ok(call("cover_sub", my["id"]))
 cov = T.classes.get_by_id(theo_future["id"])

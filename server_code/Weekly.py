@@ -286,7 +286,9 @@ def feed(user, minutes, origin):
         elif b["spot"]:
             about.append("Mat %s." % b["spot"])
         if not wait:
-            about.append("Free to cancel until %d hours before class." % Mo.cancel_hours(s))
+            about.append("Free to cancel until %d hours before class." % Mo.terms_of(b)["hours"])
+        if Mo.flag(c, "online_link", ""):
+            about.append("The video link opens in ArviBook one hour before class.")
         link = "%s/#class/%s" % (origin, anvil_quote(c.get_id()))
         lines += ["BEGIN:VEVENT", "UID:%s@arvibook.com" % "".join(ch if ch.isalnum() else "-" for ch in b.get_id()).strip("-"),
                   "DTSTAMP:" + stamp(b["updated"] or b["created"] or start), "DTSTART:" + stamp(start),
