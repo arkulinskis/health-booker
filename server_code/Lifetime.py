@@ -331,6 +331,17 @@ def _status_from_intent(pi):
     return {"requires_capture": "held", "succeeded": "paid", "canceled": "cancelled"}.get(st, "")
 
 
+@tables.in_transaction
+def _save_once(sid, status, values):
+    """One row per Checkout Session, also when the page and the webhook report it at the same moment."""
+    row = app_tables.lifetime_purchases.get(session=sid)
+    if row is not None:
+        if row["status"] in ("held", "paid") and status != row["status"]:
+            row.update(status=status, updated=C.now())
+        return row
+    return app_tables.lifetime_purchases.add_row(**values)
+
+
 def _record(session, pi):
     """Create or update the purchase row for one completed Checkout Session. Returns the row (or None)."""
     sid = C.text(session.get("id"), 120)
@@ -339,20 +350,15 @@ def _record(session, pi):
     status = _status_from_intent(pi) or ("paid" if session.get("payment_status") == "paid" else "")
     if not status:
         return None
-    row = app_tables.lifetime_purchases.get(session=sid)
-    if row is not None:
-        if row["status"] in ("held", "paid") and status != row["status"]:
-            row.update(status=status, updated=C.now())
-        return row
     user = user_from_ref(C.text(session.get("client_reference_id"), 80))
     email = C.text(((session.get("customer_details") or {}).get("email")) or session.get("customer_email"), 200).lower()
     if user is None and email:
         user = app_tables.users.get(email=email)
     amount = session.get("amount_total") if isinstance(session.get("amount_total"), int) else None
-    return app_tables.lifetime_purchases.add_row(
+    return _save_once(sid, status, dict(
         user=user, email=email, status=status, amount=amount, currency=C.text(session.get("currency"), 8).upper(),
         session=sid, payment_intent=C.text((pi or {}).get("id") or session.get("payment_intent"), 120) or None,
-        created=C.now(), updated=C.now(), note=None)
+        created=C.now(), updated=C.now(), note=None))
 
 
 @anvil.server.callable
