@@ -33,7 +33,7 @@ class BringOver(BringOverTemplate):
         rows = []
         for i in d["imports"]:
             n, live = i["counts"], i["status"] == "live"
-            word = hb.plural(n.get("rows") or 0, "person", "people") + ", " + hb.plural(n.get("passes") or 0, "pass", "passes") if i["kind"] == "clients" else hb.plural(n.get("rows") or 0, "class", "classes")
+            word = hb.plural(n.get("rows") or 0, "line") + ", " + hb.plural(n.get("passes") or 0, "pass", "passes") if i["kind"] == "clients" else hb.plural(n.get("rows") or 0, "class", "classes")
             rows.append({"title": i["file"], "sub": "%s · %s%s" % (word, hb.ago(i["at"]), ". Taken back, except %d already in use" % n["kept"] if n.get("kept") else ""),
                          "badge": "" if live else "Taken back", "id": i["id"], "action": "Take it back" if live else None, "on_action": self._undo})
         self.old_panel.items = rows
@@ -42,7 +42,7 @@ class BringOver(BringOverTemplate):
     def people(self):
         d: dict = state.call("brought_people", self.slug, self.find_box.text or "") or {"people": [], "total": 0}
         self.people_part.visible = bool(d["total"] or self.find_box.text) and not self.c
-        hb.text(self.dom_nodes["people_n"], "%s waiting" % hb.plural(d["total"], "person", "people") + (", the first 200 shown" if d["total"] > len(d["people"]) else ""))
+        hb.text(self.dom_nodes["people_n"], "%d waiting" % d["total"] + (", the first 200 shown" if d["total"] > len(d["people"]) else ""))
         self.people_panel.items = [{"title": p["name"], "who": p["name"], "p": p, "id": p["id"],
                                     "sub": " · ".join(x for x in [p["email"] or p["phone"], p["pass"], p["left"], "until " + hb.full_date(p["expires"]) if p.get("expires") else ""] if x),
                                     "action": "Use one class" if p["pass"] else None, "on_action": self._use, "action2": "Hand over", "on_action2": self._give} for p in d["people"]]
@@ -75,7 +75,7 @@ class BringOver(BringOverTemplate):
         self.start_part.visible = self.old_part.visible = self.people_part.visible = False
         self.check_part.visible = True
         hb.text(dn["file"], c["file"])
-        n = hb.plural(c["good"], "person", "people") if people else hb.plural(c["good"], "class", "classes")
+        n = hb.plural(c["good"], "line") if people else hb.plural(c["good"], "class", "classes")  # someone with two passes has two lines
         hb.text(dn["sum"], "%s ready%s. %s skipped." % (n, " with " + hb.plural(c["passes"], "pass", "passes") if people else "", c["skipped"] or "Nothing"))
         self.dates.visible = bool(c["unsure"])
         self.order_box.items = [("Day first (31/12/2027)", True), ("Month first (12/31/2027)", False)]
@@ -95,7 +95,7 @@ class BringOver(BringOverTemplate):
         hb.text(dn["issues_n"], "%s to know about" % hb.plural(len(c["issues"]) + c["more_issues"], "thing"))
         self.issues_panel.items = [{"cells": [("Line %s" % x[0], "c muted"), ((x[1] + ": " if x[1] else "") + x[2], "c")], "cls": "nd-hb-issue"} for x in c["issues"]]
         self.go_button.enabled = c["good"] > 0
-        self.go_button.text = "Yes, bring over " + n
+        self.go_button.text = "Yes, bring them over"
         hb.text(dn["go_text"], "They get no email and no account. Someone who signs up with the same email finds the pass waiting in their wallet." if people else
                 "The classes go on your schedule right away, open for booking.")
 
@@ -119,7 +119,7 @@ class BringOver(BringOverTemplate):
         r = state.call("import_go", self.c["id"])
         self.go_button.enabled = True
         if r:
-            state.toast("Done: %s came over." % (hb.plural(r["counts"]["rows"], "person", "people") if r["kind"] == "clients" else hb.plural(r["counts"]["rows"], "class", "classes")), "ok")
+            state.toast("Done: %s came over." % (hb.plural(r["counts"]["rows"], "line") if r["kind"] == "clients" else hb.plural(r["counts"]["rows"], "class", "classes")), "ok")
             self.c = {}
             self.load()
 

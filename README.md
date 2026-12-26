@@ -102,6 +102,25 @@ with a waitlist. All fictional; removable in Admin → Demo data.
   Students never pay ArviBook (`server_code/Grow.py`, `Lifetime.py`, `lifetime_config.py`).
 - **Fixed:** weekly repeats kept the wrong clock time after a daylight saving change; two first visitors at once loaded the demo twice.
 
+## New Dawn, round 2 (December 2026)
+
+- **Card payments:** students buy passes and memberships on Stripe's page; the money goes straight to the studio's own Stripe account
+  (Stripe Connect, direct charges, no ArviBook fee). Memberships can renew by card until the student stops them. Off until the App Secret
+  `stripe_connect_key` exists; paying at the studio works as before (`server_code/Cards.py`, `Pages/Paid`, `Tabs/CardPay`).
+- **Bring people over:** a CSV with clients, passes or the schedule, a check screen first, nothing live before "yes", a whole file can be
+  taken back. Nobody in a file gets an email or an account (`ImportData.py`, `Tabs/BringOver`).
+- **Substitute finder:** asks only teachers of that style who are free; the first yes gets the class, schedule and pay follow (`Teach.py`).
+- **Waitlist offers:** a free mat is held for 20 minutes for the next person, or moves them in, as they chose. Decided when anybody opens the
+  app: there is no background job (`Model.settle_due`).
+- **Pay run:** per class, hour and student, to the cent, closed per period, CSV; each teacher sees only their own (`PayRun.py`).
+- **Late-cancel rules:** fees set by the studio, shown before booking, frozen on the booking, paid or waived with a reason at the desk.
+- **Neighbour pass:** one pass for several studios, each agrees for itself, the split adds up to the price (`Neighbours.py`).
+- **Win people back:** who came weekly and stopped, with a note to copy in English or French; ArviBook sends nothing (`WinBack.py`).
+- **Online class links:** seen only with a paid booking, from one hour before class (`Online.py`).
+- **Who a class suits:** chair, seated, no kneeling, step-free, prenatal options and more, set by the studio, filter in Discover.
+
+Test card payments without Stripe: `tools/testing/fake_stripe.py` stands in for its API (used by `tools/testing/round2_tests.py`).
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/health-booker`.

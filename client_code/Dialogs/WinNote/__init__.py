@@ -11,7 +11,7 @@ def write(p, studio, lang):
     first, fav, left = p.get("first") or "", p.get("favourite") or "", p.get("credits") or 0
     day = ""
     if p.get("next"):  # "YYYY-MM-DDTHH:MM" on the studio's own clock
-        at = window.Date.new(p["next"])
+        at = hb.loose(window).Date(p["next"])
         day = str(at.toLocaleDateString("fr-CA" if fr else "en-CA", {"weekday": "long", "day": "numeric", "month": "long"}))
         clock = p["next"][11:16]
         day += (" à " + clock.replace(":", " h ")) if fr else (" at " + clock)

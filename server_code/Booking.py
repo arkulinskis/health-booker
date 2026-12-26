@@ -9,7 +9,6 @@ import secrets
 
 import anvil.server
 from anvil.tables import app_tables
-import anvil.tables as tables
 
 from . import common as C
 from . import Model as Mo
@@ -24,7 +23,7 @@ def _own_booking(booking_id, me):
     return b
 
 
-@tables.in_transaction
+@C.atomic
 def _book(me, c, p, spot, ask=False):
     """Returns (booking, None) or (None, error). Inside a transaction so two people can't take the last mat.
     ask: if the class is full, hold a free mat for this person and ask, instead of moving them in at once."""
@@ -32,6 +31,10 @@ def _book(me, c, p, spot, ask=False):
     for b in app_tables.bookings.search(klass=c, user=me):
         if b["status"] in Mo.ACTIVE:
             return b, None
+    if c["status"] != "scheduled":
+        return None, "That class isn't on the schedule any more."
+    if not Mo.covers(p, c):  # another phone used the last credit a moment ago
+        return None, "That pass has no classes left. Choose another one."
     booked, _ = Mo.recount(c)
     first = not Mo.has_visited(me, c["studio"])
     if spot:
@@ -71,7 +74,7 @@ def _spot_in_room(spot, room):
     return 1 <= r <= (room["rows"] or 0) and 1 <= col <= (room["cols"] or 0)
 
 
-@tables.in_transaction
+@C.atomic
 def _move(b, spot):
     """Another free mat for a booking that stays as it is. Inside a transaction, so two people can't end up on one mat."""
     c = b["klass"]
@@ -152,7 +155,7 @@ def waitlist_cutoff(booking_id, hours):
     return C.ok(booking=Mo.booking_dict(b))
 
 
-@tables.in_transaction
+@C.atomic
 def _take(b):
     """The mat held for this person (or any mat that is free right now) becomes theirs."""
     c = b["klass"]
@@ -179,7 +182,7 @@ def _take(b):
     return None
 
 
-@tables.in_transaction
+@C.atomic
 def _pass_on(b):
     c = b["klass"]
     if not Mo.offered(b):
@@ -242,7 +245,7 @@ def cancel_booking(booking_id):
     return C.fail(err) if err else C.ok(result=result, fee=Mo.flag(b, "fee", 0) if result == "late" and Mo.flag(b, "fee_state") else 0)
 
 
-@tables.in_transaction
+@C.atomic
 def _cancel(b):
     """(result, error). Inside a transaction, so two taps (or two phones) can't give the credit back twice."""
     c = b["klass"]

@@ -13,7 +13,6 @@ ArviBook moves no money between studios: the page says who owes whom, and the st
 import datetime as dt
 
 import anvil.server
-import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -174,7 +173,7 @@ def neighbour_answer(group_id, slug, answer):
     return C.ok(status=m["status"])
 
 
-@tables.in_transaction
+@C.atomic
 def _settle(n, s, month, other, on):
     o = next((x for x in _owed(ledger(n, month), month, {}) if {x["from"], x["to"]} == {s["slug"], other}), None)
     if o is None:

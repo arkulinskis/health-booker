@@ -11,7 +11,6 @@ import io
 import zoneinfo
 
 import anvil.server
-import anvil.tables as tables
 from anvil.tables import app_tables
 import anvil.tables.query as q
 
@@ -250,7 +249,7 @@ def cancel_class(class_id, note=""):
     return C.ok(notified=_cancel_class(c, C.text(note, 300) or "Sorry for the change of plans."))
 
 
-@tables.in_transaction
+@C.atomic
 def _cancel_class(c, note):
     if c["status"] == "cancelled":
         return 0
@@ -367,7 +366,7 @@ def forgive(booking_id, reason=""):
     return C.ok() if _forgive_row(b, "", reason, C.name_of(me)) else C.fail("Only late cancels and no-shows can be forgiven, once.")
 
 
-@tables.in_transaction
+@C.atomic
 def _forgive_row(b, reply="", reason="", by=""):
     """Give the credit back for a late cancel / no-show, drop an open fee, close any open kindness request, tell the
     student. False if it was done already (two people at the desk)."""

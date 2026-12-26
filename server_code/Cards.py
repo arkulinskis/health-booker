@@ -27,7 +27,6 @@ import secrets
 import urllib.parse
 
 import anvil.server
-import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -245,7 +244,7 @@ def _interval(days):
     return "day", days
 
 
-@tables.in_transaction
+@C.atomic
 def _claim(me, s, item, p):
     """The row for this purchase: an open one from before (so a double click or a second phone lands on the same payment
     page), or a new one with today's price frozen."""
@@ -367,7 +366,7 @@ def _grant(row, session):
     return ("paid", "") if row["status"] == "paid" else (row["status"], "This payment was %s." % row["status"])
 
 
-@tables.in_transaction
+@C.atomic
 def _finish(row, intent, sub, until):
     """The one place a paid pass is made. Read again inside the transaction: whoever comes second finds it done."""
     if row["status"] != "open":
@@ -438,7 +437,7 @@ def _sync(row):
                   int(inv.get("amount_paid") or 0) if inv.get("status") == "paid" else 0)
 
 
-@tables.in_transaction
+@C.atomic
 def _apply(row, status, until, ending, invoice, paid_cents):
     p, was = row["pass_row"], Mo.flag(row["pass_row"], "card_state", "")
     if was == "refunded":
@@ -544,7 +543,7 @@ def card_portal(pass_id):
 
 # ------------------------------------------------------------------------------------------------ refunds, disputes, webhook
 
-@tables.in_transaction
+@C.atomic
 def _refunded(row):
     if row["status"] == "refunded":
         return False

@@ -165,3 +165,14 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 - `bookings.wl_hours` is optional schema: read it through `Model.wl_hours` / `set_wl_hours`.
 - Demo loading takes a claim (`DemoData._claim_load`) so parallel first visits don't load it twice.
 - `tools/ui/seed.js` signs up and books a mat for screenshots of member pages.
+
+### Round 2 (2026-12-26)
+- **Cards.py** = Stripe Connect (Accounts v2, direct charges with `Stripe-Account`). Money belongs to the studio. A pass is handed out only in `_grant`,
+  from what Stripe answers, once (row in `card_payments`, transaction). Webhook `/_/api/connect/stripe` (events from connected accounts); without it
+  everything still works, because `refresh_mine` asks Stripe when a member opens My practice. Never send a form with `anvil.http.request(json=True)`:
+  it turns the form into a JSON string, which Stripe refuses.
+- **Model.settle_due** decides waitlist offers (20 minutes) whenever someone loads the app; `terms` on a booking freezes the late-cancel rule.
+- **Manage pages behind tabs:** `INSIDE` in `Pages/Manage` (cards, neighbours, pay, import, winback) with their Forms in `Tabs/`.
+- `Items/Line` can have two buttons (`action`, `action2`); `hb.reason()` asks for a short text; `forgive` needs a reason.
+- Money is counted in whole cents (`common.cents` / `common.dollars`); `Neighbours.shares` and `PayRun` depend on it.
+- New columns are read with `Mo.flag(row, "name", default)` and new tables with `Mo.table("name")`, so the app runs before the schema is accepted.

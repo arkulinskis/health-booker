@@ -20,7 +20,6 @@ import unicodedata
 
 import anvil
 import anvil.server
-import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import AdminAccess
@@ -418,7 +417,7 @@ def import_change(import_id, cols=None, dayfirst=None):
     return C.ok(check=_check_dict(imp))
 
 
-@tables.in_transaction
+@C.atomic
 def _claim(imp, was, to):
     if imp["status"] != was:
         return False
@@ -460,7 +459,7 @@ def import_go(import_id):
     return C.ok(counts=counts, kind=imp["kind"])
 
 
-@tables.in_transaction
+@C.atomic
 def _drop_class(c):
     if len(app_tables.bookings.search(klass=c)):
         return False
@@ -470,7 +469,7 @@ def _drop_class(c):
     return True
 
 
-@tables.in_transaction
+@C.atomic
 def _drop_person(r):
     p = r["pass_row"]
     if p is not None and len(app_tables.bookings.search(pass_used=p)):
@@ -534,7 +533,7 @@ def brought_people(slug, find=""):
                                             "left": _left(r), "expires": C.iso(r["expires"])} for r in rows[:200]]}
 
 
-@tables.in_transaction
+@C.atomic
 def _hand_over(r, user):
     """The waiting pass goes into a wallet, once."""
     if r["claimed"] is not None:
@@ -595,7 +594,7 @@ def brought_desk(person_id, action, email=""):
     return C.ok(given=p is not None)
 
 
-@tables.in_transaction
+@C.atomic
 def _use(r):
     if r["claimed"] is not None or not r["pass_name"]:
         return None, "This pass isn't waiting here any more."

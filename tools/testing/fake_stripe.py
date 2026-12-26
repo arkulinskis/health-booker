@@ -197,7 +197,7 @@ def serve(port):
 
         def log_message(self, *a):
             print(self.command, self.path.split("?")[0], self.headers.get("Stripe-Account") or "", a[1] if len(a) > 1 else "", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 
 
 if __name__ == "__main__":

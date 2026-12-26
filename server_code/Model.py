@@ -504,12 +504,12 @@ def settle(klass):
     return hit
 
 
-@tables.in_transaction
+@C.atomic
 def _settle(klass):
     return settle(klass)
 
 
-@tables.in_transaction
+@C.atomic
 def promote_now(klass):
     return len(promote(klass))
 

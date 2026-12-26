@@ -11,7 +11,6 @@ import datetime as dt
 import io
 
 import anvil.server
-import anvil.tables as tables
 import anvil.tables.query as q
 from anvil.tables import app_tables
 
@@ -90,7 +89,7 @@ def pay_preview(slug, first, last):
                 running=end > C.now(), runs=[_run_dict(r) for r in runs[:24]], can_close=Mo.table("pay_runs") is not None)
 
 
-@tables.in_transaction
+@C.atomic
 def _close(s, me, start, end, label):
     lines, _ = _lines(s, start, end)
     if not lines:

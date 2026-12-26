@@ -54,7 +54,7 @@ class CardPay(CardPayTemplate):
         pays = d["payments"]
         self.pays_part.visible = bool(pays) or st == "active"
         self.no_pays.visible = not pays
-        word = {"paid": ("Paid", "good"), "refunded": ("Refunded", "warn"), "disputed": ("Disputed", "bad"), "failed": ("Failed", "bad"), "expired": ("Not finished", ""), "wrong": ("Check this", "bad")}
+        word = {"paid": ("Paid", "good"), "refunded": ("Refunded", "warn"), "disputed": ("Disputed", "bad"), "failed": ("Failed", "bad"), "expired": ("Not finished", ""), "check": ("Look at this", "bad")}
         self.pays_panel.items = [{"title": p["who"], "who": p["who"], "sub": "%s · %s%s" % (p["name"], hb.ago(p["created"]), ". " + p["note"] if p.get("note") else ""),
                                   "amount": "%s %s" % (hb.money(p["amount"]), p["currency"]), "badge": word.get(p["status"], (p["status"].replace("_", " "), ""))[0],
                                   "badge_cls": word.get(p["status"], ("", ""))[1], "id": p["id"],

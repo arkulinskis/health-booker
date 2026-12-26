@@ -7,6 +7,7 @@ Rules every callable follows:
   - expected problems return C.fail("Message the user can read"); the page shows it
 """
 import datetime as dt
+import functools
 import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
@@ -89,6 +90,19 @@ def row_by_id(table, row_id):
         raise  # two people saving at once: the transaction must run again, not act as if the row were gone
     except Exception:
         return None
+
+
+def atomic(f):
+    """A transaction that reads again first. A row remembers the values it was read with, so a row handed in from outside
+    still says "open" after someone else has changed it: every row argument is refreshed inside the transaction (and on
+    every retry). Without this, several confirmations of one payment at the same moment each made a pass."""
+    @functools.wraps(f)
+    def fresh(*args, **kwargs):
+        for x in args:
+            if hasattr(x, "get_id") and hasattr(x, "refresh"):
+                x.refresh()
+        return f(*args, **kwargs)
+    return tables.in_transaction(fresh)
 
 
 def rate_limited(key, limit, seconds):

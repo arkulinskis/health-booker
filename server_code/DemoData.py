@@ -192,7 +192,7 @@ def state():
     return C.get_setting("demo", "never")  # "never" | "loaded" | "removed"
 
 
-@tables.in_transaction
+@C.atomic
 def _claim_load():
     """True for exactly one of the visitors who arrive while the demo is still empty (a claim older than 3 minutes is dead)."""
     if state() != "never":
@@ -512,10 +512,15 @@ def _about(style, title):
 
 def _extras(ctx, rng, now):
     by_slug = ctx["studios"]
+    came = {}  # who came to what, read once per studio (once per review took ten seconds)
+    for slug, st in by_slug.items():
+        titles = {k.get_id(): k["title"] for k in app_tables.classes.search(studio=st["row"])}
+        for b in app_tables.bookings.search(studio=st["row"], status="checked_in"):
+            if b["klass"] is not None:
+                came.setdefault((slug, titles.get(b["klass"].get_id())), []).append(b)
     for slug, title, stars, text in REVIEWS:
         st = by_slug[slug]
-        done = [b for b in app_tables.bookings.search(studio=st["row"], status="checked_in")
-                if b["klass"] is not None and b["klass"]["title"] == title and not b["reviewed"]]
+        done = [b for b in came.get((slug, title), []) if not b["reviewed"]]
         if not done:
             continue
         b = rng.choice(done)
@@ -780,35 +785,42 @@ def _remove_round2(s):
         n.delete()
 
 
+def _wipe(rows):
+    """Delete many rows in few round trips. One by one, a half-loaded demo took longer to clear than a server call may last,
+    so loading it again never finished."""
+    batch = getattr(tables, "batch_delete", None)
+    rows = list(rows)
+    if batch is None:
+        for r in rows:
+            r.delete()
+        return
+    for i in range(0, len(rows), 300):
+        with batch:
+            for r in rows[i:i + 300]:
+                r.delete()
+
+
 def remove(remember=True):
     """Delete the demo: demo studios with everything at them (real people's bookings there too), then demo people."""
     for s in app_tables.studios.search(is_demo=True):
         _remove_round2(s)
-    for r in Mo.kindness_rows():  # before the bookings they point at
-        if r["is_demo"] or (r["studio"] is not None and r["studio"]["is_demo"]) or (r["user"] is not None and r["user"]["is_demo"]):
-            r.delete()
+    _wipe([r for r in Mo.kindness_rows()  # before the bookings they point at
+           if r["is_demo"] or (r["studio"] is not None and r["studio"]["is_demo"]) or (r["user"] is not None and r["user"]["is_demo"])])
     for s in app_tables.studios.search(is_demo=True):
         for name in STUDIO_TABLES:
-            for r in getattr(app_tables, name).search(studio=s):
-                r.delete()
+            _wipe(getattr(app_tables, name).search(studio=s))
         for t in app_tables.staff.search(studio=s):
-            for f in app_tables.follows.search(teacher=t):
-                f.delete()
+            _wipe(app_tables.follows.search(teacher=t))
             t.delete()
-        for f in app_tables.follows.search(studio=s):
-            f.delete()
+        _wipe(app_tables.follows.search(studio=s))
     for name in DEMO_TABLES:
-        for r in getattr(app_tables, name).search(is_demo=True):
-            r.delete()
-    for u in app_tables.users.search(is_demo=True):
-        for name in ("notices", "follows", "bookings", "passes", "waivers"):
-            for r in getattr(app_tables, name).search(user=u):
-                r.delete()
-        for r in app_tables.friend_passes.search(sender=u):
-            r.delete()
-        for r in app_tables.staff.search(user=u):
-            r.delete()
-        u.delete()
+        _wipe(getattr(app_tables, name).search(is_demo=True))
+    people = list(app_tables.users.search(is_demo=True))
+    ids = {u.get_id() for u in people}
+    for name, col in (("notices", "user"), ("follows", "user"), ("bookings", "user"), ("passes", "user"), ("waivers", "user"), ("friend_passes", "sender"), ("staff", "user")):
+        rows = getattr(app_tables, name).search(**{col: q.any_of(*people)}) if people else []
+        _wipe([r for r in rows if r[col] is not None and r[col].get_id() in ids])
+    _wipe(people)
     if remember:
         C.set_setting("demo", "removed")
     return counts()

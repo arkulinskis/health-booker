@@ -8,7 +8,6 @@ Pay = base per class + per_head for each student above pay_after + hourly rate x
 import datetime as dt
 
 import anvil.server
-import anvil.tables as tables
 from anvil.tables import app_tables
 import anvil.tables.query as q
 
@@ -135,7 +134,7 @@ def _pay_words(st, c):
     return "pays %s%s" % (Mo.money(pay), more) if pay or more else "your usual rate"
 
 
-@tables.in_transaction
+@C.atomic
 def _ask(c, t, reason):
     if any(x["status"] == "open" for x in app_tables.subs.search(klass=c)):
         return None
@@ -186,14 +185,14 @@ def decline_sub(sub_id):
     return C.ok()
 
 
-@tables.in_transaction
+@C.atomic
 def _decline(x, st):
     r = dict(x["replies"] or {})
     r["no"] = sorted(set(r.get("no", [])) | {st.get_id()})
     x["replies"] = r
 
 
-@tables.in_transaction
+@C.atomic
 def _cover(x, me):
     """The first yes wins: read, checked and written in one transaction. Returns (staff row, error)."""
     if x["status"] != "open":
