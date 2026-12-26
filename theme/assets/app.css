@@ -1486,3 +1486,4 @@ anvil-dropzone { display: contents; }
   .nd-hb-pay { grid-template-columns: minmax(0, 1.4fr) repeat(4, auto); gap: 10px; font-size: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { .nd-hb-go .ic { transition: none; } }
+@media (max-width: 640px) { .ui-item.hb-line { flex-wrap: wrap; } .ui-item.hb-line > .grow { flex: 1 1 150px; min-width: 150px; } }

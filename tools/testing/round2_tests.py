@@ -423,4 +423,8 @@ def run(M, T, call, as_user, ok, bad, denied, person):
     as_user(stranger); raw = json.dumps([call("get_studio", "alder-yoga"), call("get_class", klass(hours=90).get_id())]); assert "acct_" not in raw and "cus_" not in raw and "sk_test" not in raw
     hook("account.application.deauthorized", {"id": "ca_x"}); as_user(s1); assert call("get_studio", "alder-yoga")["cards"]["on"] is False; bad(call("card_checkout", prod["pack"].get_id()))
     del anvil.secrets.SECRETS["stripe_connect_key"], anvil.secrets.SECRETS["stripe_connect_webhook_secret"], anvil.http.REPLIES["https://api.stripe.com/"]
+    # a row handed into a transaction must be read again there (C.atomic): on Anvil a row keeps the values it was read with
+    import pathlib
+    for f in (pathlib.Path(__file__).resolve().parents[2] / "server_code").glob("*.py"):
+        assert "@tables.in_transaction" not in f.read_text(encoding="utf-8"), "%s: use @C.atomic, not @tables.in_transaction" % f.name
     print("ROUND 2 OK (cards tested against a stand-in for Stripe, no real payment)")

@@ -34,7 +34,7 @@ class Shell(ShellTemplate):
         self.member_actions.visible = bool(me)
         self.guest_actions.visible = not me and page != "auth"
         self.menu.visible = False
-        state.set_attr(self.avatar_button, "aria-expanded", "false")
+        state.set_control_attr(self.avatar_button, "aria-expanded", "false")
         state.set_attr(self.brand, "href", "#discover" if me else "#landing")
         nav = router.nav()
         links = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon in nav]

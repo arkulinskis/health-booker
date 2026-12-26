@@ -176,3 +176,6 @@ Sign-up keeps the tick box (`legal.consent_field()` in Pages/Auth). Feedback = P
 - `Items/Line` can have two buttons (`action`, `action2`); `hb.reason()` asks for a short text; `forgive` needs a reason.
 - Money is counted in whole cents (`common.cents` / `common.dollars`); `Neighbours.shares` and `PayRun` depend on it.
 - New columns are read with `Mo.flag(row, "name", default)` and new tables with `Mo.table("name")`, so the app runs before the schema is accepted.
+- **Transactions: always `@C.atomic`, never `@tables.in_transaction`.** A row remembers the values it was read with, so a row
+  passed into a transaction still says "open" after someone else changed it. `C.atomic` refreshes every row argument inside the
+  transaction. Found with six confirmations of one payment at once: four passes. The mock tables can't show this, the App Server can.
