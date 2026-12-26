@@ -39,6 +39,7 @@ LAST = ["Fortin", "Williams", "Bouchard", "Patel", "Rossi", "Lavoie", "Kim", "C�
         "Moreau", "Brown", "Girard", "Singh", "Bergeron", "Martin", "Okafor", "Gagné", "Nguyen", "Dubois", "Leblanc",
         "Larsen", "Diallo", "Roy", "Chen", "Lopez", "Ouellet", "Ahmed", "Fischer"]
 N_STUDENTS = 140
+ONLINE = ("Breathwork Circle", "Yin by Candlelight")  # demo classes people can also take by video (an address that leads nowhere)
 
 H = "Beginner-friendly"
 STUDIOS: list = [
@@ -66,10 +67,10 @@ STUDIOS: list = [
               ([0, 2], "18:00", "Strong Flow", "Vinyasa", 75, "intermediate", 4, False, ["Live music"], 1, 0),
               ([1, 3], "18:00", "Alignment Hatha", "Hatha", 75, "all", 2, False, ["Props provided", "En français"], 3, 0),
               ([0, 1, 2, 3], "19:45", "Yin & Yoga Nidra", "Yin", 75, "all", 1, False, [H, "Candlelit"], 2, 1),
-              ([4], "18:00", "Candlelit Yin", "Yin", 75, "all", 1, False, ["Candlelit", "Trauma-informed"], 2, 1),
+              ([4], "18:00", "Candlelit Yin", "Yin", 75, "all", 1, False, ["Candlelit", "Slow pace", "Quiet room"], 2, 1),
               ([5], "09:30", "Saturday Slow Flow", "Vinyasa", 75, "all", 2, False, [H], 0, 1),
               ([5], "11:30", "Yoga 101: Foundations", "Hatha", 60, "beginner", 1, False, [H, "Props provided", "Bilingual"], 3, 0),
-              ([6], "10:00", "Restorative & Sound", "Restorative", 75, "all", 1, False, ["Live music", "Trauma-informed"], 2, 1),
+              ([6], "10:00", "Restorative & Sound", "Restorative", 75, "all", 1, False, ["Live music", "Slow pace", "Trauma-informed"], 2, 1),
               ([6], "17:00", "Sunday Vinyasa", "Vinyasa", 60, "intermediate", 3, False, [], 1, 0)],
      "workshops": [(5, "14:00", "Inversions Without Fear", "Vinyasa", 120, 45, 1, "Headstand and forearm stand, step by step, with a wall and a lot of laughing. All levels welcome; no one goes upside down before they're ready.")]},
     {"slug": "lumen-hot-yoga", "name": "Lumen Hot Yoga", "hood": "Griffintown", "addr": "1100 rue Ottawa (demo)",
@@ -105,10 +106,10 @@ STUDIOS: list = [
      "products": [("First class free", "intro", 1, 30, 0, True, "Come and see. No strings."),
                   ("Drop-in", "dropin", 1, 30, 20, False, "One class."),
                   ("8-class prenatal series", "pack", 8, 120, 136, False, "Through your pregnancy at your pace.")],
-     "week": [([1, 3], "10:00", "Prenatal Flow", "Prenatal", 60, "all", 2, False, ["Prenatal-safe", "Props provided", "En français"], 0, 0),
+     "week": [([1, 3], "10:00", "Prenatal Flow", "Prenatal", 60, "all", 2, False, ["Prenatal options", "Seated options", "Props provided", "En français"], 0, 0),
               ([0, 2], "10:30", "Baby & Me Yoga", "Kids & family", 60, "all", 1, False, ["Bring a baby", "Bilingual"], 0, 0),
-              ([2, 4], "14:00", "Chair Yoga", "Chair", 45, "beginner", 1, False, ["Chair-friendly", H], 1, 0),
-              ([1, 3], "18:30", "Evening Prenatal", "Prenatal", 60, "all", 2, False, ["Prenatal-safe", "Bilingual"], 0, 0),
+              ([2, 4], "14:00", "Chair Yoga", "Chair", 45, "beginner", 1, False, ["Chair-friendly", "Seated options", "No kneeling needed", "Step-free room", H], 1, 0),
+              ([1, 3], "18:30", "Evening Prenatal", "Prenatal", 60, "all", 2, False, ["Prenatal options", "Bilingual"], 0, 0),
               ([5], "09:30", "Family Yoga", "Kids & family", 45, "all", 1, False, ["Bring a baby", H], 1, 0)],
      "workshops": [(6, "13:00", "Birth Prep for Partners", "Prenatal", 150, 60, 0, "Breathing, comfort positions and massage for labour. Bring your partner and two pillows.")]},
     {"slug": "fleuve-yoga", "name": "Fleuve Yoga & Breath", "hood": "Verdun", "addr": "4680 rue Wellington (demo)",
@@ -124,7 +125,7 @@ STUDIOS: list = [
                   ("10-class pack", "pack", 10, 180, 190, False, "Valid six months."),
                   ("Monthly unlimited", "unlimited", None, 30, 135, False, "Pause anytime.")],
      "week": [([0, 1, 2, 3, 4], "08:00", "Riverside Hatha", "Hatha", 60, "all", 2, False, [H, "En français"], 0, 0),
-              ([0, 2, 4], "18:30", "Breathwork Circle", "Breathwork", 60, "all", 2, False, ["Trauma-informed"], 0, 0),
+              ([0, 2, 4], "18:30", "Breathwork Circle", "Breathwork", 60, "all", 2, False, ["Seated options", "No kneeling needed", "Trauma-informed"], 0, 0),
               ([1, 3], "18:30", "Slow Hatha", "Hatha", 60, "beginner", 1, False, [H, "Bilingual"], 0, 0),
               ([0, 1, 2, 3], "20:00", "Yin by Candlelight", "Yin", 60, "all", 1, False, ["Candlelit"], 1, 0),
               ([5, 6], "10:00", "Weekend Hatha", "Hatha", 75, "all", 2, False, [], 0, 0)],
@@ -323,6 +324,7 @@ def load():
     C.set_setting("demo_through_long", (today + dt.timedelta(days=LONG_AHEAD)).isoformat())
     _extras(ctx, rng, now)
     _kindness(ctx, now)
+    _round2(ctx, now)
     for st in ctx["studios"].values():
         _rating(st["row"])
     C.set_setting("demo_filled", today.isoformat())           # a fresh load needs neither the daily fill
@@ -420,6 +422,10 @@ def _make_classes(st, first_day, last_day, rng, members):
                          intensity=inten, heated=heated, tags=tags, about=about, teacher=st["staff"][ti], orig_teacher=st["staff"][ti],
                          room=room, start=_local(day, hhmm), minutes=mins, capacity=cap, booked=0, waiting=0, kind=kind,
                          price=price, status="scheduled", cancel_note="", is_demo=True))
+    if Mo.has_col("classes", "online_link"):
+        for r in rows:
+            if r["title"] in ONLINE:
+                r.update(online_link="https://example.com/demo-class", online="both")
     classes = _bulk(app_tables.classes, rows, keys=("series", "start"))
     spots_by_room = {}
     for room in st["rooms"]:
@@ -494,7 +500,7 @@ def _about(style, title):
         "Restorative": "Fully supported rest with bolsters and blankets. Nothing to achieve.",
         "Hot": "Practised in a heated room. Bring water and a towel; take breaks whenever you need.",
         "Ashtanga": "The traditional Ashtanga sequence. Mysore classes are self-paced with hands-on guidance.",
-        "Prenatal": "Safe, supportive movement and breathing for every trimester. Tell the teacher how many weeks you are.",
+        "Prenatal": "Supportive movement and breathing, with other poses for each trimester. Ask your doctor or midwife first, and tell the teacher how many weeks you are.",
         "Pilates": "Mat Pilates for core strength, posture and control.",
         "Breathwork": "Guided breathing practices to energise or settle the nervous system. Lying down, eyes closed.",
         "Mobility": "Joint-by-joint mobility work and active stretching. Great for desk workers and athletes.",
@@ -741,8 +747,43 @@ def _kindness(ctx, now):
                   created=C.aware(b["start"]) - dt.timedelta(hours=2), is_demo=True)
 
 
+def _round2(ctx, now):
+    """Examples of a late-cancel fee and of a pass two studios share."""
+    st = ctx["studios"]
+    if Mo.has_col("studios", "late_rule"):
+        st["lumen-hot-yoga"]["row"]["late_rule"] = {"late_fee": 10, "noshow_fee": 15}
+    if Mo.table("neighbours") is None or Mo.table("neighbour_members") is None:
+        return
+    a, b, c = (st[k]["row"] for k in ("sage-and-stone", "fleuve-yoga", "mile-end-movement"))
+    n = app_tables.neighbours.add_row(name="Three studios pass", price=168, credits=8, days=90, keep=10, created_by=a, settled={}, status="open", created=now, is_demo=True)
+    for s, status in ((a, "agreed"), (b, "agreed"), (c, "invited")):
+        app_tables.neighbour_members.add_row(neighbour=n, studio=s, status=status, by=s["owner"] if status == "agreed" else None, at=now if status == "agreed" else None, created=now, is_demo=True)
+
+
+def _remove_round2(s):
+    """What this demo studio has in the tables added in December 2026: before the passes, studios and people they point at."""
+    for name in ("card_payments", "import_people", "imports", "pay_runs"):
+        t = Mo.table(name)
+        for r in t.search(studio=s) if t is not None else []:
+            r.delete()
+    t, m = Mo.table("neighbours"), Mo.table("neighbour_members")
+    if t is None or m is None:
+        return
+    for x in list(m.search(studio=s)):
+        x.delete()
+    for n in list(t.search(created_by=s)):
+        for x in list(m.search(neighbour=n)):
+            x.delete()
+        if Mo.has_col("passes", "neighbour"):
+            for p in list(app_tables.passes.search(neighbour=n)):
+                p["neighbour"] = None  # a pass sold by a studio that stays: it keeps working there
+        n.delete()
+
+
 def remove(remember=True):
     """Delete the demo: demo studios with everything at them (real people's bookings there too), then demo people."""
+    for s in app_tables.studios.search(is_demo=True):
+        _remove_round2(s)
     for r in Mo.kindness_rows():  # before the bookings they point at
         if r["is_demo"] or (r["studio"] is not None and r["studio"]["is_demo"]) or (r["user"] is not None and r["user"]["is_demo"]):
             r.delete()

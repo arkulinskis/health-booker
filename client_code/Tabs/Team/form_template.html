@@ -2,6 +2,7 @@
   <div class="ui-row mg-intro-row"><p class="muted mg-intro">Numbers are for this month. Teachers see their own classes, class lists, subs and pay in Teach.</p>
   <anvil-component type="Button" name="invite_button" prop:text="Add someone" prop:role='["btn","btn-primary","ic-plus"]'></anvil-component></div>
   <anvil-component type="RepeatingPanel" name="team_panel" prop:item_template="ArviBook.Items.StaffCard" prop:role='["mg-staff"]'></anvil-component>
+  <div class="nd-hb-gos"><a class="nd-hb-go" href="#manage" anvil:name="pay_link"><span><b>Pay run</b><small class="muted" anvil:dom-node="pay_text"></small></span><i class="ic ic-arrow"></i></a></div>
   <div class="hb-section"><h2>Sub requests</h2>
   <anvil-component type="RepeatingPanel" name="subs_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
   <p class="muted" anvil:name="no_subs">No sub requests yet.</p></div>

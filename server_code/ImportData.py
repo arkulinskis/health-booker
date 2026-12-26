@@ -331,7 +331,8 @@ def _work_out(imp):
     cols = {k: v for k, v in o["cols"].items() if isinstance(v, int) and 0 <= v < len(header)}
     f = "expires" if imp["kind"] == "clients" else "date"
     found = day_first([_cell(r, cols, f) for r in rows])
-    unsure = found is None and any(DATE.match(_cell(r, cols, f)) and len(DATE.match(_cell(r, cols, f)).group(1)) != 4 for r in rows)
+    seen = [DATE.match(_cell(r, cols, f)) for r in rows]
+    unsure = found is None and any(m is not None and len(m.group(1)) != 4 for m in seen)
     dayfirst = found if found is not None else o["dayfirst"] if o.get("dayfirst") is not None else True
     good, issues = (_clients if imp["kind"] == "clients" else _schedule)(imp["studio"], rows, cols, dayfirst)
     return header, good, issues, dayfirst, unsure

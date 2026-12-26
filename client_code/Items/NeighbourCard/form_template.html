@@ -1,0 +1,22 @@
+<div class="nd-hb-near">
+  <h3 anvil:dom-node="name"></h3>
+  <p><span anvil:dom-node="terms"></span> <span class="muted" anvil:dom-node="open"></span></p>
+  <p class="muted" anvil:dom-node="split"></p>
+  <div class="hb-badges" anvil:dom-node="members"></div>
+  <div class="ui-row">
+    <anvil-component type="Button" name="yes_button" prop:role='["btn","btn-primary","ic-check"]'></anvil-component>
+    <anvil-component type="Button" name="no_button" prop:text="No, thanks" prop:role='["btn"]'></anvil-component>
+    <anvil-component type="Button" name="leave_button" prop:text="Leave this pass" prop:role='["btn","btn-sm","btn-ghost"]'></anvil-component>
+  </div>
+  <div anvil:name="month_part">
+    <div class="ui-row nd-hb-month">
+      <anvil-component type="Button" name="prev_button" prop:text="Month before" prop:role='["btn","btn-icon","ic-back"]'></anvil-component>
+      <b anvil:dom-node="month"></b>
+      <anvil-component type="Button" name="next_button" prop:text="Month after" prop:role='["btn","btn-icon","ic-arrow"]'></anvil-component>
+    </div>
+    <p class="muted small" anvil:dom-node="visits"></p>
+    <anvil-component type="RepeatingPanel" name="owed_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
+    <details anvil:name="lines"><summary>Every class in this sum</summary>
+    <anvil-component type="RepeatingPanel" name="lines_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component></details>
+  </div>
+</div>

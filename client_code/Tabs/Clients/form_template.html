@@ -11,4 +11,8 @@
   <anvil-component type="RepeatingPanel" name="clients_panel" prop:item_template="ArviBook.Items.ClientRow" prop:role='["ui-list-panel"]'></anvil-component>
   <div class="ui-row mg-more" anvil:name="more_row"><anvil-component type="Button" name="more_button" prop:role='["btn"]'></anvil-component></div>
   <div class="ui-empty" anvil:name="empty"><i class="ic ic-users"></i><h3>No clients here</h3><p anvil:dom-node="empty_text"></p></div>
+  <div class="nd-hb-gos">
+    <a class="nd-hb-go" href="#manage" anvil:name="back_link"><span><b>Win people back</b><small class="muted" anvil:dom-node="back_text"></small></span><i class="ic ic-arrow"></i></a>
+    <a class="nd-hb-go" href="#manage" anvil:name="import_link"><span><b>Bring people over from another system</b><small class="muted" anvil:dom-node="import_text"></small></span><i class="ic ic-arrow"></i></a>
+  </div>
 </div>

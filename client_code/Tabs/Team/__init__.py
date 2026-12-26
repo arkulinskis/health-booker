@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import TeamTemplate
-from ... import hb, state
+from ... import hb, router, state
 
 
 class Team(TeamTemplate):
@@ -11,6 +11,8 @@ class Team(TeamTemplate):
     def __init__(self, slug="", studio=None, **properties):
         super().__init__(**properties)
         self.slug = slug
+        state.set_attr(self.pay_link, "href", router.href("manage", slug, "pay"))
+        hb.text(self.dom_nodes["pay_text"], "Classes, students and pay for the dates you choose, ready for your payroll.")
         self.load()
 
     def load(self):
@@ -26,7 +28,7 @@ class Team(TeamTemplate):
             st = x.get("status")
             lines.append({"title": "%s · %s" % (c.get("title") or "", hb.when(c.get("start"))),
                           "sub": (x.get("from") or "") + ((': "%s"' % x["reason"]) if x.get("reason") else ""),
-                          "badge": ("Covered by " + (x.get("filled_by") or "")) if st == "filled" else "Open" if st == "open" else "Withdrawn",
+                          "badge": ("Covered by " + (x.get("filled_by") or "")) if st == "filled" else ("Open: asked %d" % (x.get("asked") or 0) + (", %d can't" % x["said_no"] if x.get("said_no") else "")) if st == "open" else "Withdrawn",
                           "badge_cls": {"filled": "good", "open": "warn"}.get(st, "")})
         self.subs_panel.items = lines
         self.no_subs.visible = not lines

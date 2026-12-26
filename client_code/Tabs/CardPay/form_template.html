@@ -1,0 +1,21 @@
+<div class="mg-tab nd-hb-in">
+  <a class="ui-btn ghost sm" href="#manage" anvil:name="back_link"><i class="ic ic-back"></i>Pricing</a>
+  <h2>Card payments</h2>
+  <p class="nd-hb-lead" anvil:dom-node="say"></p>
+  <p class="ui-note" anvil:dom-node="note"></p>
+  <p class="ui-note" anvil:name="test_note">Test mode: no real money moves until the live Stripe key is set.</p>
+  <div class="nd-hb-line" anvil:name="new_part">
+    <label class="ui-field" anvil:name="country_field"><span>Where is your studio?</span><anvil-component type="DropDown" name="country_box"></anvil-component></label>
+    <anvil-component type="Button" name="connect_button" prop:text="Connect with Stripe" prop:role='["btn","btn-primary","ic-external"]'></anvil-component>
+  </div>
+  <div class="ui-row" anvil:name="open_part">
+    <anvil-component type="Button" name="go_button" prop:text="Continue at Stripe" prop:role='["btn","btn-primary","ic-external"]'></anvil-component>
+    <anvil-component type="Button" name="check_button" prop:text="Check again" prop:role='["btn","ic-refresh"]'></anvil-component>
+    <anvil-component type="Button" name="stop_button" prop:text="Stop taking cards" prop:role='["btn","btn-ghost"]'></anvil-component>
+  </div>
+  <div class="hb-section" anvil:name="pays_part"><h3 class="nd-hb-h3">Payments</h3>
+    <p class="muted small">Refund in your Stripe dashboard: the pass here then stops by itself, or press "Check with Stripe". Bank payouts are there too.</p>
+    <anvil-component type="RepeatingPanel" name="pays_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
+    <p class="muted" anvil:name="no_pays">No card payments yet.</p>
+  </div>
+</div>

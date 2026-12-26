@@ -1444,3 +1444,45 @@ anvil-dropzone { display: contents; }
 @media (prefers-reduced-motion: reduce) { .ds-studio:hover .ds-room { transform: none; } }
 .anvil-role-hb-chips.anvil-role-scroll > div > * { flex: none; }
 .anvil-role-hb-chip > button, .anvil-role-hb-chip > button * { white-space: nowrap !important; }  /* Anvil sets its own on the text */
+
+/* ================================================================ New Dawn round 2 (2026-12-26): card payments, pay run, import, neighbours */
+.nd-hb-paid { padding: clamp(40px, 9vh, 110px) 0; display: grid; gap: 14px; justify-items: start; }
+.nd-hb-paid > .ic { width: 46px; height: 46px; color: var(--c-brand); }
+.nd-hb-paid h1, .nd-hb-paid p { margin: 0; }
+.nd-hb-came { margin-bottom: 26px; }
+.nd-hb-suits { margin: 18px 0; }
+.nd-hb-suits h3 { margin: 0 0 4px; }
+.nd-hb-suits .hb-line { padding: 9px 0; background: none; border: 0; }
+.nd-hb-need { margin: 2px 0 14px; }
+.nd-hb-need summary { cursor: pointer; font-weight: 600; padding: 8px 0; min-height: 40px; }
+.nd-hb-need p { margin: 8px 0 0; max-width: 62ch; }
+.nd-hb-rule p { margin: 0 0 4px; }
+.nd-hb-h3 { margin: 20px 0 4px; }
+.nd-hb-gos { margin-top: 28px; border-top: 1px solid var(--c-line); }
+.nd-hb-go { display: flex; align-items: center; gap: 16px; padding: 15px 2px; min-height: 48px; border-bottom: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
+.nd-hb-go span { flex: 1; }
+.nd-hb-go small { display: block; font-size: .88rem; }
+.nd-hb-go .ic { width: 20px; height: 20px; color: var(--c-brand); transition: transform .2s; }
+.nd-hb-go:hover .ic { transform: translateX(4px); }
+.nd-hb-in h2 { margin: 12px 0 6px; }
+.nd-hb-lead { max-width: 62ch; margin: 0 0 16px; }
+.nd-hb-line { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 14px; }
+.nd-hb-line .ui-field { flex: 0 1 240px; }
+.nd-hb-w { max-width: 340px; }
+.nd-hb-pay { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(58px, 1fr)); padding: 10px 6px; border-bottom: 1px solid var(--c-line); font-size: .94rem; }
+.nd-hb-pay .n { text-align: right; font-variant-numeric: tabular-nums; }
+.nd-hb-near { padding: 22px 0; display: grid; gap: 10px; }
+.nd-hb-near h3, .nd-hb-near p { margin: 0; max-width: 70ch; }
+.nd-hb-near .hb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-hb-month { margin: 8px 0; gap: 10px; }
+.nd-hb-in summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.nd-hb-check h3 { margin: 4px 0; }
+.nd-hb-check .hb-line { background: none; border: 0; padding: 9px 0; }
+.anvil-role-nd-hb-cols > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 16px; padding: 6px 0 14px; }
+.nd-hb-col span { display: block; font-size: .86rem; font-weight: 600; margin-bottom: 4px; }
+.nd-hb-issue { grid-template-columns: 72px minmax(0, 1fr); padding: 7px 0; border-bottom: 1px solid var(--c-line); font-size: .9rem; }
+@media (max-width: 640px) {
+  .hb-line { flex-wrap: wrap; }
+  .nd-hb-pay { grid-template-columns: minmax(0, 1.4fr) repeat(4, auto); gap: 10px; font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nd-hb-go .ic { transition: none; } }

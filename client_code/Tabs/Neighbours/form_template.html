@@ -1,0 +1,9 @@
+<div class="mg-tab nd-hb-in">
+  <a class="ui-btn ghost sm" href="#manage" anvil:name="back_link"><i class="ic ic-back"></i>Pricing</a>
+  <h2>Neighbour pass</h2>
+  <p class="nd-hb-lead">One pass that students use at your studio and at others near you. Each class pays the studio where it was taken. You settle up between yourselves: ArviBook shows the sums and moves no money.</p>
+  <anvil-component type="Button" name="new_button" prop:text="Invite other studios" prop:role='["btn","btn-primary","ic-plus"]'></anvil-component>
+  <p class="muted" anvil:name="off">Neighbour passes open very soon.</p>
+  <p class="muted" anvil:name="alone">There's no other live studio on ArviBook to share with yet.</p>
+  <anvil-component type="RepeatingPanel" name="panel" prop:item_template="ArviBook.Items.NeighbourCard" prop:role='["nd-list"]'></anvil-component>
+</div>

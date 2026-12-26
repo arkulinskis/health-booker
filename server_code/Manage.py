@@ -495,7 +495,8 @@ def manage_products(slug):
     for r in rows:
         r["sold"] = sold.get(r["id"], 0)
     rows.sort(key=lambda r: (not r["active"], r["order"]))
-    return {"products": rows, "kinds": Mo.PRODUCT_KINDS}
+    from . import Cards  # here, because Cards uses this module
+    return {"products": rows, "kinds": Mo.PRODUCT_KINDS, "cards_on": Cards.ready(s)}
 
 
 @anvil.server.callable(require_user=True)

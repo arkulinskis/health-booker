@@ -10,7 +10,8 @@ Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; ed
 """
 APP_NAME = "ArviBook Studio pack"
 FREE = [
-    "Schedule, passes, waitlists, class lists, subs, pay and insights",
+    "Schedule, passes, waitlists, class lists, subs, pay runs and insights",
+    "Bringing your clients over, online classes, neighbour passes and card payments",
     "Your own booking page and a plain schedule page",
     "Every export of your data",
     "Everything for students",

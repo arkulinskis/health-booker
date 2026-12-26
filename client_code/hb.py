@@ -313,7 +313,7 @@ def pay_card(what=None, slug=None, pass_id=None, klass=None):
     r = state.call("card_checkout", what, slug, pass_id)
     if not r:
         return False
-    state.store_set("pay-class", {"id": klass["id"], "title": klass["title"]} if klass else None)  # Pages/Paid offers it again
+    state.store_set("pay-class", {"id": klass["id"], "title": klass["title"]} if klass else {})  # Pages/Paid offers it again
     window.location.href = r["url"]
     return True
 

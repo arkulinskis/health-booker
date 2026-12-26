@@ -1,0 +1,17 @@
+<div class="ui hb-dialog">
+  <h2 class="dlg-h">A pass with other studios</h2>
+  <div class="mg-form">
+    <label class="ui-field full"><span>Name</span><anvil-component type="TextBox" name="name_box" prop:placeholder="e.g. Plateau pass"></anvil-component></label>
+    <label class="ui-field"><span>Price ($)</span><anvil-component type="TextBox" name="price_box" prop:type="number"></anvil-component></label>
+    <label class="ui-field"><span>Classes</span><anvil-component type="TextBox" name="credits_box" prop:type="number"></anvil-component></label>
+    <label class="ui-field"><span>Valid for (days)</span><anvil-component type="TextBox" name="days_box" prop:type="number"></anvil-component></label>
+    <label class="ui-field"><span>The selling studio keeps (%)</span><anvil-component type="TextBox" name="keep_box" prop:type="number"></anvil-component></label>
+    <p class="full ui-note" anvil:dom-node="split" aria-live="polite"></p>
+    <div class="ui-field full"><span>Invite</span><anvil-component type="RepeatingPanel" name="studios_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips"]'></anvil-component></div>
+  </div>
+  <p class="muted small">Nothing starts until they say yes themselves. Price and split are fixed once you send it: for other terms, make another pass.</p>
+  <div class="ui-row end">
+    <anvil-component type="Button" name="close_button" prop:text="Cancel" prop:role='["btn","btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="save_button" prop:text="Send the invitations" prop:role='["btn","btn-primary"]'></anvil-component>
+  </div>
+</div>

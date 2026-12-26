@@ -14,7 +14,7 @@ class Paid(PaidTemplate):
         self.load()
 
     def load(self):
-        r = state.call_quiet("card_confirm", self.sid) or {"ok": False, "error": "We couldn't reach the server. Your payment is safe: try again in a moment."}
+        r: dict = state.call_quiet("card_confirm", self.sid) or {"ok": False, "error": "We couldn't reach the server. Your payment is safe: try again in a moment."}
         ok = bool(r.get("ok"))
         d = self.dom_nodes
         d["icon"].className = "ic ic-" + ("check" if ok else "clock" if r.get("state") == "open" else "info")
@@ -30,7 +30,7 @@ class Paid(PaidTemplate):
         hb.text(d["title"], "Paid. Your pass is ready.")
         hb.text(d["text"], "%s at %s, %s %s. Valid until %s." % (p["name"], s.get("name"), hb.money(r["amount"]), r["currency"], hb.full_date(p["expires"])) +
                 (" It renews on that day, until you stop it in your wallet." if p.get("renews") else ""))
-        c = state.store_get("pay-class", None)
+        c = state.store_dict("pay-class")
         self.class_link.visible = bool(c)
         if c:
             state.set_attr(self.class_link, "href", router.href("class", c["id"]))

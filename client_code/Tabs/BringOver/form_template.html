@@ -1,0 +1,39 @@
+<div class="mg-tab nd-hb-in">
+  <a class="ui-btn ghost sm" href="#manage" anvil:name="back_link"><i class="ic ic-back"></i>Clients</a>
+  <h2>Bring people over</h2>
+  <p class="muted" anvil:name="off">Bringing files over opens very soon.</p>
+  <div anvil:name="start_part">
+    <p class="nd-hb-lead">Export a CSV from Mindbody or any other system and choose it here. You see everything before it counts, and you can take a whole file back.</p>
+    <label class="ui-field nd-hb-w"><span>What is in the file?</span><anvil-component type="DropDown" name="kind_box"></anvil-component></label>
+    <p class="muted small" anvil:dom-node="kind_text"></p>
+    <anvil-component type="CheckBox" name="consent_box" prop:text="My studio may use these people's details here, and I've told them or will"></anvil-component>
+    <anvil-component type="FileLoader" name="file" prop:text="Choose the CSV file" prop:file_types=".csv,text/csv,.txt" prop:enabled="false"></anvil-component>
+    <p class="ui-hint">Up to 1 MB and 2,000 rows. Commas, semicolons, accents and European dates are fine. The file is deleted once you say yes or drop it.</p>
+  </div>
+  <div anvil:name="check_part" class="nd-hb-check">
+    <p class="muted" anvil:dom-node="file"></p>
+    <h3 anvil:dom-node="sum"></h3>
+    <p class="muted small">Nothing has changed yet.</p>
+    <div class="ui-note" anvil:name="dates"><p anvil:dom-node="dates_text"></p><anvil-component type="DropDown" name="order_box"></anvil-component></div>
+    <details open><summary>Which column is what</summary>
+    <anvil-component type="RepeatingPanel" name="cols_panel" prop:item_template="ArviBook.Items.ColumnPick" prop:role='["nd-hb-cols"]'></anvil-component></details>
+    <anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="ArviBook.Items.Line" prop:role='["nd-list"]'></anvil-component>
+    <p class="muted small" anvil:dom-node="more"></p>
+    <details anvil:name="issues_part"><summary><span anvil:dom-node="issues_n"></span></summary>
+    <anvil-component type="RepeatingPanel" name="issues_panel" prop:item_template="ArviBook.Items.TableRow"></anvil-component></details>
+    <p class="muted small" anvil:dom-node="go_text"></p>
+    <div class="ui-row">
+      <anvil-component type="Button" name="go_button" prop:role='["btn","btn-primary","ic-check"]'></anvil-component>
+      <anvil-component type="Button" name="drop_button" prop:text="Drop this file" prop:role='["btn","btn-ghost"]'></anvil-component>
+    </div>
+  </div>
+  <div class="hb-section" anvil:name="people_part"><h3 class="nd-hb-h3">No account here yet: <span anvil:dom-node="people_n"></span></h3>
+    <p class="muted small">Their pass moves to their wallet when they sign up with the same email. Until then your desk can use classes from it.</p>
+    <div class="nd-hb-line"><anvil-component type="TextBox" name="find_box" prop:type="search" prop:placeholder="Name or email"></anvil-component>
+    <anvil-component type="Button" name="find_button" prop:text="Search" prop:role='["btn","ic-search"]'></anvil-component></div>
+    <anvil-component type="RepeatingPanel" name="people_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
+  </div>
+  <div class="hb-section" anvil:name="old_part"><h3 class="nd-hb-h3">Files you brought over</h3>
+    <anvil-component type="RepeatingPanel" name="old_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component>
+  </div>
+</div>

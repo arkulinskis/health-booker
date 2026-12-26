@@ -112,7 +112,7 @@ def neighbour_state(slug, month=None):
         return {"on": False, "groups": [], "studios": [], "month": ""}
     now = _month(s, C.now())
     month = month if isinstance(month, str) and len(month) == 7 and month[4] == "-" and month <= now else now
-    groups = [_group(m["neighbour"], s, month) for m in app_tables.neighbour_members.search(studio=s) if m["neighbour"] is not None and m["status"] != "no"]
+    groups = [_group(m["neighbour"], s, month or now) for m in app_tables.neighbour_members.search(studio=s) if m["neighbour"] is not None and m["status"] != "no"]
     others = sorted([x for x in app_tables.studios.search(status="live") if x != s and bool(x["is_demo"]) == bool(s["is_demo"])], key=lambda x: x["name"])
     return {"on": True, "owner": _owner(s, me), "groups": sorted(groups, key=lambda g: g["name"]), "month": month, "this_month": now,
             "studios": [{"slug": x["slug"], "name": x["name"], "neighbourhood": x["neighbourhood"] or ""} for x in others]}
@@ -162,7 +162,7 @@ def neighbour_answer(group_id, slug, answer):
         return C.fail("Only the studio's owner can decide this.")
     n = C.row_by_id(app_tables.neighbours, group_id) if ready() else None
     m = app_tables.neighbour_members.get(neighbour=n, studio=s) if n is not None else None
-    if m is None:
+    if n is None or m is None:
         return C.fail("Your studio isn't invited to this pass.")
     if answer not in ("yes", "no", "leave") or (answer == "leave" and m["status"] != "agreed") or (answer == "no" and m["status"] != "invited"):
         return C.fail("That isn't possible right now.")

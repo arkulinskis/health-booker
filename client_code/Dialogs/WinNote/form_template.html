@@ -1,0 +1,10 @@
+<div class="ui hb-dialog">
+  <h2 class="dlg-h" anvil:dom-node="title"></h2>
+  <p class="muted">Change what you like, copy it, and send it from your own email or phone.</p>
+  <anvil-component type="RepeatingPanel" name="lang_panel" prop:item_template="ArviBook.Items.Chip" prop:role='["hb-chips"]'></anvil-component>
+  <anvil-component type="TextArea" name="note_box" prop:height="230"></anvil-component>
+  <div class="ui-row end">
+    <anvil-component type="Button" name="close_button" prop:text="Close" prop:role='["btn","btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="copy_button" prop:text="Copy the note" prop:role='["btn","btn-primary","ic-copy"]'></anvil-component>
+  </div>
+</div>

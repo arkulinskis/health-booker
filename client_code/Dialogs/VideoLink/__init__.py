@@ -12,7 +12,7 @@ class VideoLink(VideoLinkTemplate):
         super().__init__(**properties)
         self.url = url
         hb.text(self.dom_nodes["title"], title)
-        hb.text(self.dom_nodes["host"], "Opens %s in a new tab." % window.URL.new(url).hostname)
+        hb.text(self.dom_nodes["host"], "Opens %s in a new tab." % hb.loose(window).URL.new(url).hostname)
         hb.text(self.dom_nodes["note"], "Students see this link from one hour before class, once their pass is paid." if staff
                 else "This link is for you. Please don't pass it on: the class has a set number of places.")
         state.set_attr(self.open_link, "href", url)

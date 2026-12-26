@@ -42,7 +42,7 @@ class ClientDetail(ClientDetailTemplate):
     def _fee(self, b):
         f: dict = b.get("fee") or {}
         if not f:
-            return (", forgiven: " + b["waived"]["reason"]) if (b.get("waived") or {}).get("reason") else ""
+            return (", forgiven: " + b["waived"]) if b.get("waived") else ""
         return ", fee %s %s" % (hb.money(f.get("amount")), {"owed": "owed", "paid": "paid"}.get(f.get("state"), "waived: " + (f.get("reason") or "")))
 
     def _paid(self, item):

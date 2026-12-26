@@ -2,7 +2,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import ClientsTemplate
-from ... import hb, state
+from ... import hb, router, state
 
 TAGNAME = {"new": ("New", "good"), "member": ("Member", "brand"), "intro": ("Intro", "clay"), "drifting": ("Drifting", "warn"),
            "unpaid": ("Unpaid", "bad"), "expiring": ("Pass ending", "")}
@@ -22,6 +22,8 @@ class Clients(ClientsTemplate):
         self.all = False
         self._timer = None
         state.set_control_attr(self.search_box, "aria-label", "Search clients")
+        state.set_attr(self.back_link, "href", router.href("manage", slug, "winback"))
+        state.set_attr(self.import_link, "href", router.href("manage", slug, "import"))
         self.load()
 
     def load(self):
@@ -40,6 +42,11 @@ class Clients(ClientsTemplate):
         d = self.d
         n_drift = d["counts"].get("drifting", 0)
         self.drift_hint.visible = bool(n_drift)
+        n_stop, n_came = d.get("stopped") or 0, d.get("brought") or 0
+        self.back_link.visible = bool(n_stop)
+        hb.text(self.dom_nodes["back_text"], "%s to come every week and stopped. See who, with a note you can send yourself." % hb.plural(n_stop, "person used", "people used"))
+        hb.text(self.dom_nodes["import_text"], "%s from your old system without an account here yet." % hb.plural(n_came, "person", "people") if n_came else
+                "Clients, passes and your schedule from a CSV file. You check everything first.")
         hb.text(self.dom_nodes["drift_title"], "%s a pass but hasn't come in 2 weeks." % hb.plural(n_drift, "student has", "students have"))
         tags = [("all", "All")] + [(k, v[0]) for k, v in TAGNAME.items()]
         self.tags_panel.items = [{"group": "tag", "key": k, "label": label, "count": d["counts"].get(k, 0), "on": self.tag == k, "host": self}

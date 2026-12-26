@@ -4,16 +4,18 @@ from ._anvil_designer import ManageTemplate
 from ... import hb, router, state
 
 TABS = ["today", "schedule", "clients", "pricing", "team", "insights", "grow", "reviews", "settings"]
+# pages opened from inside a tab (and from messages and Stripe): address -> the tab that stays lit
+INSIDE = {"cards": "pricing", "cards-done": "pricing", "cards-again": "pricing", "neighbours": "pricing", "pay": "team", "import": "clients", "winback": "clients"}
 
 
 class Manage(ManageTemplate):
     """#manage[/<slug>/<tab>]: the studio back office for owners, front desk and admins. The tab bodies are Forms in
     client_code/Tabs (Today, Schedule, Clients, Pricing, Team, Insights, Grow, Reviews, Settings), each loading its own data
-    from Manage.py. The last studio opened is remembered in this browser (key "mg-slug")."""
+    from Manage.py. INSIDE lists the pages opened from a tab: CardPay, Neighbours, PayRun, BringOver, WinBack. The last studio opened is remembered in this browser (key "mg-slug")."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
-        self.tab = args[1] if len(args) > 1 and args[1] in TABS else "today"
+        self.tab = args[1] if len(args) > 1 and (args[1] in TABS or args[1] in INSIDE) else "today"
         slug = args[0] if args else ""
         self.list = state.call("manage_list") or []
         self.none.visible = not self.list
@@ -48,11 +50,24 @@ class Manage(ManageTemplate):
         for t in TABS:
             link = getattr(self, "tab_" + t)
             state.set_attr(link, "href", router.href("manage", self.slug, t))
-            link.classes["on"] = t == self.tab
+            link.classes["on"] = t == INSIDE.get(self.tab, self.tab)
 
     def show_tab(self):
         """Make the open tab's Form (fresh each time, so it loads current data)."""
         self.body_panel.clear()
+        if self.tab in INSIDE:
+            if self.tab == "neighbours":
+                from ...Tabs.Neighbours import Neighbours as P
+            elif self.tab == "pay":
+                from ...Tabs.PayRun import PayRun as P
+            elif self.tab == "import":
+                from ...Tabs.BringOver import BringOver as P
+            elif self.tab == "winback":
+                from ...Tabs.WinBack import WinBack as P
+            else:
+                from ...Tabs.CardPay import CardPay as P
+            self.body_panel.add_component(P(slug=self.slug, studio=self.studio, how=self.tab.replace("cards", "").strip("-")))
+            return
         if self.tab == "today":
             from ...Tabs.Today import Today as T
         elif self.tab == "schedule":

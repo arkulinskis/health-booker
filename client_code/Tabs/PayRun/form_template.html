@@ -1,0 +1,18 @@
+<div class="mg-tab nd-hb-in">
+  <a class="ui-btn ghost sm" href="#manage" anvil:name="back_link"><i class="ic ic-back"></i>Team</a>
+  <h2>Pay run</h2>
+  <p class="nd-hb-lead">Worked out from each teacher's pay rule and who came. No-shows and late cancels don't count as students. A sub gets the pay for the class they taught.</p>
+  <div class="nd-hb-line">
+    <label class="ui-field"><span>From</span><anvil-component type="TextBox" name="first_box" prop:type="date"></anvil-component></label>
+    <label class="ui-field"><span>To, this day included</span><anvil-component type="TextBox" name="last_box" prop:type="date"></anvil-component></label>
+  </div>
+  <div anvil:name="table"><anvil-component type="RepeatingPanel" name="rows_panel" prop:item_template="ArviBook.Items.TableRow"></anvil-component></div>
+  <p class="muted" anvil:name="empty"><span anvil:dom-node="empty_text"></span></p>
+  <p class="muted small" anvil:dom-node="note"></p>
+  <div class="ui-row" anvil:name="acts">
+    <anvil-component type="Button" name="close_button" prop:text="Close this run" prop:role='["btn","btn-primary","ic-check"]'></anvil-component>
+    <anvil-component type="Button" name="csv_button" prop:text="Download CSV" prop:role='["btn","ic-download"]'></anvil-component>
+  </div>
+  <div class="hb-section" anvil:name="runs_part"><h3 class="nd-hb-h3">Closed runs</h3>
+  <anvil-component type="RepeatingPanel" name="runs_panel" prop:item_template="ArviBook.Items.Line" prop:role='["ui-list-panel"]'></anvil-component></div>
+</div>

@@ -1,5 +1,9 @@
 <div class="mg-tab">
-  <div class="ui-row mg-intro-row"><p class="muted mg-intro">What students can buy. Intro offers only show to people who've never been. Students pay you at the desk; ArviBook takes nothing.</p>
+  <div class="ui-row mg-intro-row"><p class="muted mg-intro">What students can buy. Intro offers only show to people who've never been. <span anvil:dom-node="pay_say"></span></p>
   <anvil-component type="Button" name="new_button" prop:text="New pass" prop:role='["btn","btn-primary","ic-plus"]'></anvil-component></div>
   <anvil-component type="RepeatingPanel" name="products_panel" prop:item_template="ArviBook.Items.MgProduct" prop:role='["mg-prods"]'></anvil-component>
+  <div class="nd-hb-gos">
+    <a class="nd-hb-go" href="#manage" anvil:name="cards_link"><span><b>Card payments</b><small class="muted" anvil:dom-node="cards_text"></small></span><i class="ic ic-arrow"></i></a>
+    <a class="nd-hb-go" href="#manage" anvil:name="near_link"><span><b>Neighbour pass</b><small class="muted" anvil:dom-node="near_text"></small></span><i class="ic ic-arrow"></i></a>
+  </div>
 </div>
