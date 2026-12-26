@@ -617,6 +617,11 @@ as_user(None)
 o_ = call("open_room"); assert o_ is None or o_["demo"] is True
 as_user(admin)
 
+# ---------------------------------------------------------------------------------- the ten board ideas (round 2)
+import round2_tests  # noqa: E402
+round2_tests.run(M, T, call, as_user, ok, bad, denied, person)
+as_user(admin)
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "discover", "get_studio", "get_class", "friend_pass_get", "open_room", "lifetime_status", "lifetime_confirm"}
