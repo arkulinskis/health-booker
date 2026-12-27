@@ -39,6 +39,7 @@ import anvil.server
 import anvil.users
 import anvil.tables as tables
 from anvil.tables import app_tables
+from .common import atomic
 
 
 class C(object):
@@ -331,7 +332,7 @@ def _status_from_intent(pi):
     return {"requires_capture": "held", "succeeded": "paid", "canceled": "cancelled"}.get(st, "")
 
 
-@tables.in_transaction
+@atomic
 def _save_once(sid, status, values):
     """One row per Checkout Session, also when the page and the webhook report it at the same moment."""
     row = app_tables.lifetime_purchases.get(session=sid)

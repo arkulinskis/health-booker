@@ -95,7 +95,7 @@ class Practice(PracticeTemplate):
         if not h:
             return
         counts: dict = {}
-        styles: dict = {}
+        styles = dict()
         for b in h:
             k = hb.day_key(b["class"]["start"])
             counts[k] = counts.get(k, 0) + 1

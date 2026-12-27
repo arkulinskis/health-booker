@@ -9,7 +9,8 @@ class KioskClass(KioskClassTemplate):
 
     def __init__(self, **properties):
         super().__init__(**properties)
-        it: dict = self.item
+        it_: dict = self.item
+        it = it_
         c: dict = it["c"]
         q = (it.get("q") or "").lower()
         ppl = [p for p in c["people"] if not q or q in (p.get("name") or "").lower()]
